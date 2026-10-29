@@ -3,14 +3,14 @@
  * Coordinates highlighted carousel, video grid, wave filters, live search, and theater modal.
  */
 
-import { PRELOADED_VIDEOS } from '../data/preloaded-videos.js?v=5.60.0';
-import { KNOWN_ASPECT_RATIOS } from '../data/aspect-ratios.js?v=5.60.0';
-import { HighlightCarousel } from './carousel.js?v=5.60.0';
-import { TheaterModal } from './theater-modal.js?v=5.60.0';
-import { HoverPreviewManager } from './hover-preview.js?v=5.60.0';
-import { createVideoCard } from './video-card.js?v=5.60.0';
-import { SheetSyncService } from '../services/live-sync.js?v=5.60.0';
-import { isUsableDesignation } from '../services/sheet-service.js?v=5.60.0';
+import { PRELOADED_VIDEOS } from '../data/preloaded-videos.js?v=5.61.0';
+import { KNOWN_ASPECT_RATIOS } from '../data/aspect-ratios.js?v=5.61.0';
+import { HighlightCarousel } from './carousel.js?v=5.61.0';
+import { TheaterModal } from './theater-modal.js?v=5.61.0';
+import { HoverPreviewManager } from './hover-preview.js?v=5.61.0';
+import { createVideoCard } from './video-card.js?v=5.61.0';
+import { SheetSyncService } from '../services/live-sync.js?v=5.61.0';
+import { isUsableDesignation } from '../services/sheet-service.js?v=5.61.0';
 
 export class VideoGalleryApp {
   constructor() {
@@ -209,7 +209,8 @@ export class VideoGalleryApp {
     const video = filtered[index];
     let aspect = this.aspectRatioCache[video.driveFileId];
     if (!aspect) {
-      const card = this.videoGrid.querySelector(`[data-video-id="${video.id}"]`);
+      const safeVideoId = (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(video.id) : String(video.id).replace(/["\\]/g, '\\$&');
+      const card = this.videoGrid.querySelector(`[data-video-id="${safeVideoId}"]`);
       const thumb = card ? card.querySelector('.video-thumb-img') : null;
       if (thumb && thumb.naturalWidth && thumb.naturalHeight) {
         aspect = thumb.naturalWidth / thumb.naturalHeight;

@@ -3,7 +3,7 @@
  * Handles auto-playing Google Drive video modal playback, controls, fullscreen, and keyboard navigation.
  */
 
-import { isUsableDesignation } from '../services/sheet-service.js?v=5.60.0';
+import { isUsableDesignation } from '../services/sheet-service.js?v=5.61.0';
 
 export class TheaterModal {
   constructor(options = {}) {
@@ -56,10 +56,13 @@ export class TheaterModal {
       this.desc.textContent = '';
       this.desc.style.display = 'none';
     }
-    if (this.driveLink) this.driveLink.href = video.driveUrl || `https://drive.google.com/file/d/${video.driveFileId}/view`;
+    const safeDriveUrl = (typeof video.driveUrl === 'string' && video.driveUrl.startsWith('https://drive.google.com/'))
+      ? video.driveUrl
+      : `https://drive.google.com/file/d/${encodeURIComponent(video.driveFileId)}/view`;
+    if (this.driveLink) this.driveLink.href = safeDriveUrl;
 
     const footerDriveBtn = document.getElementById('modal-footer-drive-btn');
-    if (footerDriveBtn) footerDriveBtn.href = video.driveUrl || `https://drive.google.com/file/d/${video.driveFileId}/view`;
+    if (footerDriveBtn) footerDriveBtn.href = safeDriveUrl;
 
     // Activate modal in viewport first so browser grants autoplay permission
     this.modal.classList.add('active');
@@ -130,7 +133,8 @@ export class TheaterModal {
 
     // Set poster as seamless backdrop while Google Drive player initializes
     if (video.thumbnail) {
-      mediaContainer.style.backgroundImage = `url('${video.thumbnail}')`;
+      const safeThumbUrl = String(video.thumbnail).replace(/['"()\\]/g, (ch) => '%' + ch.charCodeAt(0).toString(16));
+      mediaContainer.style.backgroundImage = `url('${safeThumbUrl}')`;
       mediaContainer.style.backgroundSize = isPort ? 'contain' : 'cover';
       mediaContainer.style.backgroundPosition = 'center center';
       mediaContainer.style.backgroundRepeat = 'no-repeat';
@@ -138,7 +142,9 @@ export class TheaterModal {
 
     const iframe = document.createElement('iframe');
     iframe.className = 'theater-iframe-element theater-player';
-    const baseUrl = video.videoUrl || `https://drive.google.com/file/d/${video.driveFileId}/preview`;
+    const baseUrl = (typeof video.videoUrl === 'string' && video.videoUrl.startsWith('https://drive.google.com/'))
+      ? video.videoUrl
+      : `https://drive.google.com/file/d/${encodeURIComponent(video.driveFileId)}/preview`;
     const sep = baseUrl.includes('?') ? '&' : '?';
     iframe.src = baseUrl + sep + 'autoplay=1';
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';

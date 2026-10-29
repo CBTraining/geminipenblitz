@@ -2,7 +2,7 @@
  * GBblitz - Desktop Hover Video Preview Manager
  * Manages the inline hover preview iframe lifecycle, delay timer, scrub progress bar,
  * and ensures only a single preview streams at any given time (singleton pattern).
- * Version: 5.60.0
+ * Version: 5.61.0
  */
 
 export class HoverPreviewManager {
@@ -96,7 +96,9 @@ export class HoverPreviewManager {
         card.classList.add('is-playing');
         const iframe = document.createElement('iframe');
         iframe.className = 'video-preview-iframe';
-        const baseUrl = video.videoUrl || `https://drive.google.com/file/d/${video.driveFileId}/preview`;
+        const baseUrl = (typeof video.videoUrl === 'string' && video.videoUrl.startsWith('https://drive.google.com/'))
+          ? video.videoUrl
+          : `https://drive.google.com/file/d/${encodeURIComponent(video.driveFileId)}/preview`;
         const sep = baseUrl.includes('?') ? '&' : '?';
         iframe.src = baseUrl + sep + 'autoplay=1&mute=1';
         iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';

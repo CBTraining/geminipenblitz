@@ -12,6 +12,16 @@ export function isUsableDesignation(designation) {
   return clean === 'approved' || clean === 'highlighted' || clean === 'highlight';
 }
 
+export function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // RFC-compliant CSV Parsing Helper Function
 export function parseCSV(text) {
   const rows = [];

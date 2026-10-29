@@ -3,8 +3,8 @@
  * Polls Google Sheet CSV with cache-busting, validates designations, and notifies on change.
  */
 
-import { GOOGLE_SHEET_ID, GOOGLE_SHEET_TABS, getTabCsvUrl } from '../config.js?v=5.60.0';
-import { isUsableDesignation, parseCSV } from './sheet-service.js?v=5.60.0';
+import { GOOGLE_SHEET_ID, GOOGLE_SHEET_TABS, getTabCsvUrl } from '../config.js?v=5.61.0';
+import { isUsableDesignation, parseCSV } from './sheet-service.js?v=5.61.0';
 
 const CACHE_STORAGE_KEY = 'gbblitz_cached_videos_v31';
 const CACHE_SIG_KEY = 'gbblitz_cached_sig_v31';
@@ -67,7 +67,19 @@ export class SheetSyncService {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const validated = parsed.filter(v => isUsableDesignation(v.designation));
+          const validated = parsed.filter(v =>
+            v &&
+            typeof v.driveFileId === 'string' &&
+            /^[a-zA-Z0-9_-]+$/.test(v.driveFileId) &&
+            isUsableDesignation(v.designation)
+          ).map(v => ({
+            ...v,
+            id: 'drive-' + v.driveFileId,
+            thumbnail: 'https://lh3.googleusercontent.com/d/' + v.driveFileId + '=s800',
+            videoUrl: 'https://drive.google.com/file/d/' + v.driveFileId + '/preview',
+            streamUrl: 'https://drive.google.com/uc?export=download&id=' + v.driveFileId,
+            driveUrl: 'https://drive.google.com/file/d/' + v.driveFileId + '/view'
+          }));
           if (validated.length > 0) return validated;
         }
       }

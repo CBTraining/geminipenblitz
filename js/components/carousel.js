@@ -3,8 +3,8 @@
  * Manages highlighted video slide cycling, auto-advance progress, touch gestures, and navigation.
  */
 
-import { isUsableDesignation } from '../services/sheet-service.js?v=5.60.0';
-import { HoverPreviewManager } from './hover-preview.js?v=5.60.0';
+import { isUsableDesignation, escapeHtml } from '../services/sheet-service.js?v=5.61.0';
+import { HoverPreviewManager } from './hover-preview.js?v=5.61.0';
 
 export class HighlightCarousel {
   constructor(options = {}) {
@@ -70,23 +70,28 @@ export class HighlightCarousel {
         ? 'background: linear-gradient(90deg, #0ebc5f 0%, #78c9ff 100%) !important; color: #ffffff !important; border: none !important; font-weight: 700 !important; box-shadow: 0 2px 10px rgba(14, 188, 95, 0.4) !important;'
         : 'background: linear-gradient(90deg, #3387ff 0%, #a9a8ff 100%) !important; color: #ffffff !important; border: none !important; font-weight: 700 !important; box-shadow: 0 2px 10px rgba(51, 135, 255, 0.4) !important;';
 
+      const safeId = escapeHtml(video.id);
+      const safeThumb = escapeHtml(video.thumbnail);
+      const safeTitle = escapeHtml(video.title);
+      const safeDesigPart = escapeHtml(desigPart);
+
       li.innerHTML = `
         <img 
           class="carousel-img" 
-          src="${video.thumbnail}" 
-          alt="${video.title}" 
+          src="${safeThumb}" 
+          alt="${safeTitle}" 
           loading="${index === 0 ? 'eager' : 'lazy'}" 
         />
-        <div class="preview-iframe-slot" id="carousel-preview-slot-${video.id}"></div>
+        <div class="preview-iframe-slot" id="carousel-preview-slot-${safeId}"></div>
         <div class="carousel-overlay">
           <div class="carousel-caption">
             <div class="carousel-badge-row">
               <span class="carousel-wave-badge carousel-category-badge" data-category="${isTeachBack ? 'Teach-back' : 'Sentiment'}" data-wave="${isTeachBack ? 'Teach-back' : 'Sentiment'}" style="${catStyle}">${catLabel}</span>
             </div>
-            <h3 class="carousel-slide-title">${video.title}</h3>
-            <p class="carousel-slide-desc">${isTeachBack ? 'Teach-back' : 'Sentiment'}${desigPart} • Featured Presentation</p>
+            <h3 class="carousel-slide-title">${safeTitle}</h3>
+            <p class="carousel-slide-desc">${isTeachBack ? 'Teach-back' : 'Sentiment'}${safeDesigPart} • Featured Presentation</p>
             
-            <button class="btn btn-primary carousel-play-btn" data-video-id="${video.id}">
+            <button class="btn btn-primary carousel-play-btn" data-video-id="${safeId}">
               <svg viewBox="0 0 24 24" fill="currentColor" class="btn-icon">
                 <polygon points="5 3 19 12 5 21 5 3"></polygon>
               </svg>
