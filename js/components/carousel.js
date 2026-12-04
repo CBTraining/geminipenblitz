@@ -3,8 +3,8 @@
  * Manages highlighted video slide cycling, auto-advance progress, touch gestures, and navigation.
  */
 
-import { isUsableDesignation, escapeHtml } from '../services/sheet-service.js?v=5.61.0';
-import { HoverPreviewManager } from './hover-preview.js?v=5.61.0';
+import { isUsableDesignation, escapeHtml } from '../services/sheet-service.js?v=5.62.0';
+import { HoverPreviewManager } from './hover-preview.js?v=5.62.0';
 
 export class HighlightCarousel {
   constructor(options = {}) {
@@ -67,8 +67,8 @@ export class HighlightCarousel {
       const isTeachBack = cat.toLowerCase().includes('teach');
       const catLabel = isTeachBack ? 'TEACH-BACK' : 'SENTIMENT';
       const catStyle = isTeachBack
-        ? 'background: linear-gradient(90deg, #0ebc5f 0%, #78c9ff 100%) !important; color: #ffffff !important; border: none !important; font-weight: 700 !important; box-shadow: 0 2px 10px rgba(14, 188, 95, 0.4) !important;'
-        : 'background: linear-gradient(90deg, #3387ff 0%, #a9a8ff 100%) !important; color: #ffffff !important; border: none !important; font-weight: 700 !important; box-shadow: 0 2px 10px rgba(51, 135, 255, 0.4) !important;';
+        ? 'background: #34a853 !important; color: #ffffff !important; border: none !important; font-weight: 700 !important; box-shadow: 0 2px 10px rgba(52, 168, 83, 0.42) !important;'
+        : 'background: #4285f4 !important; color: #ffffff !important; border: none !important; font-weight: 700 !important; box-shadow: 0 2px 10px rgba(66, 133, 244, 0.38) !important;';
 
       const safeId = escapeHtml(video.id);
       const safeThumb = escapeHtml(video.thumbnail);

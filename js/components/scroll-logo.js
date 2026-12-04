@@ -26,8 +26,11 @@ export class ScrollLogoManager {
     window.addEventListener('scroll', () => this.requestScrollUpdate(), { passive: true });
 
     const logoImg = this.brandLink.querySelector('.brand-logo-img');
-    if (logoImg && !logoImg.complete) {
+    if (logoImg && 'complete' in logoImg && !logoImg.complete) {
       logoImg.addEventListener('load', () => this.updateDimensions(), { once: true });
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => this.updateDimensions()).catch(() => {});
     }
 
     // Smooth scroll to top on brand click

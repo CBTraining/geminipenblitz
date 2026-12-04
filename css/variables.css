@@ -1,54 +1,76 @@
 /* ==========================================================================
-   GBblitz - Googlebook / Gemini Cinematic Dark Mode Theme
+   Android Tablet Precision Blitz — Android Enterprise Dark Mode Theme
+   Official Palette:
+   - Primary:    Green 500 (#34A853), White (#FFFFFF), Black 900 (#202124)
+   - Accents:    Blue 500 (#4285F4), Green Accent / Lime (#C6FF00)
+   - Supporting: Light Green 50 (#E8F5E9), Light Grey 100 (#F1F3F4), Dark Grey 700 (#5F6368)
    ========================================================================== */
 
 :root {
-  /* Core Dark Mode Canvas */
-  --bg-black: #000000;
-  --bg-glow-blue: #142743;
-  
-  /* Googlebook UI Windows */
-  --bg-surface: #161a1e;          /* Main Window Color */
-  --bg-surface-inner: #292c34;    /* Inner Window Color */
-  --bg-surface-secondary: #323d4e;/* Header and Secondary Color */
-  --bg-surface-elevated: #1e2329;
-  
-  /* Primary Accent Colors (used sparsely as tertiary accents) */
-  --accent-blue: #3186ff;
-  --accent-green: #0ebc5f;
-  --accent-yellow: #ffcc00;
-  --accent-red: #ff4641;
-  
-  /* Sparse Gradient Accents (Official Google Workspace Palette) */
-  --googlebook-gradient: linear-gradient(90deg, #3186ff 0%, #0ebc5f 33%, #ffcc00 66%, #ff4641 100%);
-  --googlebook-border-glow: linear-gradient(135deg, #3186ff 0%, #0ebc5f 38%, #ffcc00 70%, #ff4641 100%);
-  --googlebook-soft-glow: linear-gradient(135deg, rgba(49, 134, 255, 0.7) 0%, rgba(14, 188, 95, 0.5) 38%, rgba(255, 204, 0, 0.5) 70%, rgba(255, 70, 65, 0.7) 100%);
-  --grad-blue: linear-gradient(90deg, #1a73e8 0%, #A9A8FF 100%);
-  --grad-sentiment: linear-gradient(90deg, #3387ff 0%, #a9a8ff 100%);
-  --grad-teachback: linear-gradient(90deg, #0ebc5f 0%, #78c9ff 100%);
-  --grad-wave-1: linear-gradient(90deg, #3387ff 0%, #a9a8ff 100%);
-  --grad-red: linear-gradient(90deg, #ea4335 0%, #FF63A0 100%);
-  --grad-yellow: linear-gradient(90deg, #f9ab00 0%, #FFB5E8 100%);
-  --grad-green: linear-gradient(90deg, #34a853 0%, #78C9FF 100%);
-  --grad-purple: linear-gradient(90deg, #a142f4 0%, #64AFFF 100%);
-  --grad-workspace: linear-gradient(135deg, #64AFFF 0%, #34a853 50%, #FFF549 100%);
+  /* Official Android Enterprise Palette Tokens */
+  --android-green: #34a853;
+  --android-white: #ffffff;
+  --android-black: #202124;
+  --android-blue: #4285f4;
+  --android-lime: #c6ff00;
+  --android-light-green: #e8f5e9;
+  --android-light-grey: #f1f3f4;
+  --android-dark-grey: #5f6368;
 
-  /* Borders & Dividers */
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-medium: rgba(255, 255, 255, 0.14);
-  --border-active: rgba(49, 134, 255, 0.5);
+  /* Core Dark Mode Canvas & Elevated Surfaces (anchored in Black 900 #202124) */
+  --bg-black: #0c0e10;
+  --bg-glow-green: #102a1a;
+  --bg-glow-blue: #12233d;
+
+  /* Dark Mode UI Windows */
+  --bg-surface: #202124;          /* Android Black 900 — Primary Card Surface */
+  --bg-surface-inner: #2b2d31;    /* Inner Input & Pill Surface */
+  --bg-surface-secondary: #34373c;/* Hover & Secondary Surface */
+  --bg-surface-elevated: #26282c; /* Subtle Elevated Surface */
+
+  /* Primary & Accent Semantic Aliases */
+  --accent-green: #34a853;
+  --accent-lime: #c6ff00;
+  --accent-blue: #4285f4;
+  --accent-light-green: #e8f5e9;
+  --accent-yellow: #c6ff00;
+  --accent-red: #5f6368;
+
+  /* Android Enterprise Dark-Mode Gradients */
+  --android-gradient: linear-gradient(90deg, #34a853 0%, #c6ff00 52%, #4285f4 100%);
+  --googlebook-gradient: var(--android-gradient);
+  --googlebook-border-glow: linear-gradient(135deg, #34a853 0%, #c6ff00 50%, #4285f4 100%);
+  --googlebook-soft-glow: linear-gradient(135deg, rgba(52, 168, 83, 0.7) 0%, rgba(198, 255, 0, 0.45) 50%, rgba(66, 133, 244, 0.65) 100%);
+
+  --grad-hero-accent: linear-gradient(90deg, #34a853 0%, #c6ff00 55%, #4285f4 100%);
+  --grad-blue: linear-gradient(90deg, #4285f4 0%, #34a853 100%);
+  --grad-sentiment: linear-gradient(90deg, #4285f4 0%, #5e97f6 100%);
+  --grad-teachback: linear-gradient(90deg, #34a853 0%, #4ec96f 100%);
+  --grad-wave-1: var(--grad-sentiment);
+  --grad-green: linear-gradient(90deg, #34a853 0%, #57c473 100%);
+  --grad-lime: linear-gradient(90deg, #c6ff00 0%, #e8f5e9 100%);
+  --grad-highlight: linear-gradient(90deg, #34a853 0%, #c6ff00 100%);
+  --grad-yellow: var(--grad-lime);
+  --grad-red: linear-gradient(90deg, #5f6368 0%, #4285f4 100%);
+  --grad-purple: var(--grad-blue);
+  --grad-workspace: linear-gradient(135deg, #34a853 0%, #c6ff00 52%, #4285f4 100%);
+
+  /* Borders & Dividers (anchored in Grey 700 #5F6368 & Grey 100 #F1F3F4) */
+  --border-subtle: rgba(95, 99, 104, 0.34);
+  --border-medium: rgba(241, 243, 244, 0.22);
+  --border-active: rgba(52, 168, 83, 0.62);
 
   /* Typography Colors */
   --text-primary: #ffffff;
-  --text-secondary: #9aa0a6;
-  --text-muted: #5f6368;
-  
-  /* Googlebook Geometry */
-  --radius-card: 25px;            /* 25px Rounded Corners specified in design */
+  --text-secondary: rgba(241, 243, 244, 0.76);
+  --text-muted: #9aa0a6;
+
+  /* Geometry */
+  --radius-card: 24px;
   --radius-inner: 16px;
   --radius-pill: 9999px;
   --radius-sm: 8px;
-  
+
   /* Transitions */
   --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   --transition-normal: 0.35s cubic-bezier(0.4, 0, 0.2, 1);

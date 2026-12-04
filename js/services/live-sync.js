@@ -3,16 +3,19 @@
  * Polls Google Sheet CSV with cache-busting, validates designations, and notifies on change.
  */
 
-import { GOOGLE_SHEET_ID, GOOGLE_SHEET_TABS, getTabCsvUrl } from '../config.js?v=5.61.0';
-import { isUsableDesignation, parseCSV } from './sheet-service.js?v=5.61.0';
+import { GOOGLE_SHEET_ID, GOOGLE_SHEET_TABS, getTabCsvUrl } from '../config.js?v=5.62.0';
+import { isUsableDesignation, parseCSV } from './sheet-service.js?v=5.62.0';
 
-const CACHE_STORAGE_KEY = 'gbblitz_cached_videos_v31';
-const CACHE_SIG_KEY = 'gbblitz_cached_sig_v31';
+const CACHE_STORAGE_KEY = 'gbblitz_cached_videos_v32';
+const CACHE_SIG_KEY = 'gbblitz_cached_sig_v32';
 const MIN_COOLDOWN_MS = 30000; // 30s cooldown between visibility/focus syncs
 
 function detectHeaders(headerRow) {
   const map = { title: -1, link: -1, designation: -1, category: -1 };
   if (!headerRow || headerRow.length === 0) return map;
+
+  let statusIdx = -1;
+  let designationIdx = -1;
 
   headerRow.forEach((col, idx) => {
     const c = String(col).toLowerCase().trim();
@@ -20,12 +23,23 @@ function detectHeaders(headerRow) {
       map.title = idx;
     } else if (c.includes('link') || c.includes('url') || (c.includes('submit') && c.includes('video'))) {
       map.link = idx;
-    } else if (c.includes('teach-back') || c.includes('sentiment') || c.includes('wave') || c.includes('blitz')) {
+    } else if (c.includes('teach-back') || c.includes('sentiment') || c.includes('wave') || c.includes('blitz') || c.includes('category')) {
       map.category = idx;
-    } else if (c.includes('designation') || c.includes('status')) {
-      map.designation = idx;
+    } else if (c.includes('status')) {
+      statusIdx = idx;
+    } else if (c.includes('designation')) {
+      designationIdx = idx;
     }
   });
+
+  if (statusIdx >= 0) {
+    map.designation = statusIdx;
+    if (map.category < 0 && designationIdx >= 0) {
+      map.category = designationIdx;
+    }
+  } else if (designationIdx >= 0) {
+    map.designation = designationIdx;
+  }
 
   return map;
 }
@@ -195,14 +209,14 @@ export class SheetSyncService {
             if (!isUsableDesignation(rawDesignation)) continue;
 
             // 3. Identify category (Sentiment or Teach-back)
-            // Priority: Column E (row[4]) per user specification, followed by header map, then cell scan
             let category = '';
-            if (row[4] && (row[4].toLowerCase().includes('teach') || row[4].toLowerCase().includes('sent'))) {
-              category = normalizeCategory(row[4]);
-            } else if (headerMap.category >= 0 && row[headerMap.category]) {
+            if (headerMap.category >= 0 && row[headerMap.category]) {
               category = normalizeCategory(row[headerMap.category]);
+            } else if (row[4] && (row[4].toLowerCase().includes('teach') || row[4].toLowerCase().includes('sent'))) {
+              category = normalizeCategory(row[4]);
             } else {
               for (let c = 0; c < row.length; c++) {
+                if (c === headerMap.title || c === headerMap.link) continue;
                 const val = (row[c] || '').trim().toLowerCase();
                 if (val.includes('teach') || val.includes('sentiment')) {
                   category = normalizeCategory(val);

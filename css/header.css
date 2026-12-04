@@ -24,7 +24,7 @@
   pointer-events: none;
   backdrop-filter: blur(28px);
   -webkit-backdrop-filter: blur(28px);
-  background: linear-gradient(180deg, rgba(7, 9, 12, 0.98) 0%, rgba(7, 9, 12, 0.96) 65%, rgba(7, 9, 12, 0.82) 82%, rgba(7, 9, 12, 0) 100%);
+  background: linear-gradient(180deg, rgba(12, 14, 16, 0.98) 0%, rgba(12, 14, 16, 0.95) 65%, rgba(12, 14, 16, 0.80) 82%, rgba(12, 14, 16, 0) 100%);
   mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
   -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
   opacity: 0;
@@ -67,7 +67,7 @@
   margin: 0 auto;
   image-rendering: -webkit-optimize-contrast;
   image-rendering: crisp-edges;
-  filter: drop-shadow(0 0 16px rgba(49, 134, 255, 0.42)) drop-shadow(0 0 30px rgba(161, 66, 244, 0.22));
+  filter: drop-shadow(0 0 16px rgba(52, 168, 83, 0.45)) drop-shadow(0 0 30px rgba(66, 133, 244, 0.22));
   animation: heroLogoAppear 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards, heroLogoGlowPulse 6s ease-in-out 1.4s infinite alternate;
 }
 
@@ -75,25 +75,25 @@
   0% {
     opacity: 0;
     transform: scale(0.95);
-    filter: drop-shadow(0 0 38px rgba(66, 133, 244, 0.75)) drop-shadow(0 0 55px rgba(161, 66, 244, 0.45));
+    filter: drop-shadow(0 0 38px rgba(52, 168, 83, 0.72)) drop-shadow(0 0 55px rgba(198, 255, 0, 0.32));
   }
   60% {
     opacity: 0.95;
     transform: scale(0.99);
-    filter: drop-shadow(0 0 24px rgba(66, 133, 244, 0.58)) drop-shadow(0 0 38px rgba(161, 66, 244, 0.32));
+    filter: drop-shadow(0 0 24px rgba(52, 168, 83, 0.56)) drop-shadow(0 0 38px rgba(66, 133, 244, 0.28));
   }
   100% {
     opacity: 1;
     transform: scale(1);
-    filter: drop-shadow(0 0 16px rgba(49, 134, 255, 0.42)) drop-shadow(0 0 30px rgba(161, 66, 244, 0.22));
+    filter: drop-shadow(0 0 16px rgba(52, 168, 83, 0.45)) drop-shadow(0 0 30px rgba(66, 133, 244, 0.22));
   }
 }
 
 @keyframes heroLogoGlowPulse {
   0% {
-    filter: drop-shadow(0 0 15px rgba(49, 134, 255, 0.36)) drop-shadow(0 0 26px rgba(161, 66, 244, 0.18));
+    filter: drop-shadow(0 0 14px rgba(52, 168, 83, 0.36)) drop-shadow(0 0 26px rgba(66, 133, 244, 0.18));
   }
   100% {
-    filter: drop-shadow(0 0 22px rgba(66, 133, 244, 0.52)) drop-shadow(0 0 38px rgba(161, 66, 244, 0.3));
+    filter: drop-shadow(0 0 22px rgba(52, 168, 83, 0.55)) drop-shadow(0 0 36px rgba(198, 255, 0, 0.22));
   }
 }

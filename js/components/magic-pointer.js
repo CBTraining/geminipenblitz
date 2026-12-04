@@ -34,8 +34,8 @@ export class MagicPointerManager {
     this.REQUIRED_DURATION = 950; // ~1 second
     this.MIN_REVERSALS = 4;
 
-    // Sparkle palette (Google Workspace gradients)
-    this.sparkleColors = ['#1a73e8', '#A9A8FF', '#ea4335', '#FF63A0', '#f9ab00', '#34a853', '#78C9FF', '#a142f4', '#64AFFF'];
+    // Sparkle palette (Official Android Enterprise colors)
+    this.sparkleColors = ['#34A853', '#C6FF00', '#4285F4', '#E8F5E9', '#F1F3F4'];
     this.lastSparkleX = 0;
     this.lastSparkleY = 0;
     this.isClicking = false;

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Hero Intro Stage (3D Geometric Google Colors Lattice)
+   Hero Intro Stage (Android Retrowave Perspective Grid & Lines)
    ========================================================================== */
 
 .hero-intro-stage {
@@ -13,19 +13,19 @@
   align-items: center;
   justify-content: center;
   pointer-events: auto;
-  -webkit-mask-image: linear-gradient(180deg, #000000 0%, #000000 60%, rgba(0, 0, 0, 0.4) 82%, rgba(0, 0, 0, 0) 100%);
-  mask-image: linear-gradient(180deg, #000000 0%, #000000 60%, rgba(0, 0, 0, 0.4) 82%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000000 0%, #000000 66%, rgba(0, 0, 0, 0.45) 86%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(180deg, #000000 0%, #000000 66%, rgba(0, 0, 0, 0.45) 86%, rgba(0, 0, 0, 0) 100%);
 }
 
-/* Subtle cosmic bottom fade overlay ensuring seamless dissolution into page background */
+/* Smooth bottom fade overlay ensuring seamless dissolution into page background */
 .hero-intro-stage::after {
   content: '';
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 200px;
-  background: linear-gradient(180deg, rgba(7, 9, 12, 0) 0%, rgba(7, 9, 12, 0.45) 55%, var(--bg-black, #07090c) 100%);
+  height: 180px;
+  background: linear-gradient(180deg, rgba(12, 14, 16, 0) 0%, rgba(12, 14, 16, 0.54) 58%, var(--bg-black, #0c0e10) 100%);
   pointer-events: none;
   z-index: 2;
 }
@@ -82,7 +82,7 @@
 .badge {
   display: inline-flex;
   align-items: center;
-  background: var(--grad-purple);
+  background: var(--android-green);
   color: #ffffff;
   border: none;
   font-size: 0.74rem;
@@ -91,7 +91,7 @@
   letter-spacing: 0.08em;
   padding: 0.38rem 1.05rem;
   border-radius: var(--radius-pill);
-  box-shadow: 0 4px 18px rgba(161, 66, 244, 0.4);
+  box-shadow: 0 4px 18px rgba(52, 168, 83, 0.38);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
@@ -127,9 +127,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: var(--grad-blue);
-  border: none;
-  color: #ffffff;
+  background: rgba(52, 168, 83, 0.16);
+  border: 1px solid rgba(52, 168, 83, 0.55);
+  color: var(--android-light-green);
   font-size: 0.76rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -137,14 +137,14 @@
   padding: 0.42rem 1.15rem;
   border-radius: var(--radius-pill);
   margin-bottom: 1.15rem;
-  box-shadow: 0 4px 18px rgba(26, 115, 232, 0.45);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 20px rgba(52, 168, 83, 0.22);
   max-width: 100%;
 }
 
 .hero-badge-spark {
   font-size: 0.85rem;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+  color: var(--android-lime);
+  filter: drop-shadow(0 0 6px rgba(198, 255, 0, 0.55));
 }
 
 .hero-headline {
@@ -159,9 +159,9 @@
   word-break: break-word;
 }
 
-/* Color flair using official Google Blue 500 to #A9A8FF gradient */
+/* Official Android Enterprise Green 500 -> Lime Accent -> Blue 500 highlight */
 .text-gradient-blue {
-  background: var(--grad-blue);
+  background: var(--grad-hero-accent);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -180,7 +180,7 @@
   word-break: break-word;
 }
 
-/* Sparse Google Workspace Gradient Themed Feature Chips */
+/* Android Enterprise Feature Chips on Black 900 surfaces */
 .hero-chips-row {
   display: flex;
   flex-wrap: wrap;
@@ -195,17 +195,17 @@
   gap: 0.55rem;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  padding: 0.4rem 0.9rem;
+  padding: 0.4rem 0.95rem;
   border-radius: var(--radius-pill);
   font-size: 0.8rem;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--android-light-grey);
   transition: border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
 }
 
 .hero-chip:hover {
-  border-color: var(--border-medium);
-  color: var(--text-primary);
+  border-color: rgba(52, 168, 83, 0.55);
+  color: var(--android-white);
   transform: translateY(-1px);
 }
 
@@ -217,21 +217,21 @@
 }
 
 .dot-blue {
-  background: var(--grad-blue);
-  box-shadow: 0 0 10px rgba(49, 134, 255, 0.7);
+  background: var(--android-blue);
+  box-shadow: 0 0 10px rgba(66, 133, 244, 0.7);
 }
 
 .dot-purple {
-  background: var(--grad-purple);
-  box-shadow: 0 0 10px rgba(161, 66, 244, 0.7);
+  background: var(--android-lime);
+  box-shadow: 0 0 10px rgba(198, 255, 0, 0.65);
 }
 
 .dot-green {
-  background: var(--grad-green);
+  background: var(--android-green);
   box-shadow: 0 0 10px rgba(52, 168, 83, 0.7);
 }
 
 .dot-yellow {
-  background: var(--grad-yellow);
-  box-shadow: 0 0 10px rgba(249, 171, 0, 0.7);
+  background: var(--android-lime);
+  box-shadow: 0 0 10px rgba(198, 255, 0, 0.65);
 }
