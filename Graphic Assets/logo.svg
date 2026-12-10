@@ -15,17 +15,17 @@
       }
 
       .stylus-idle {
-        animation: stylusFloat 3.4s ease-in-out 1.5s infinite;
+        animation: stylusFloat 3.4s ease-in-out 1.3s infinite;
       }
       .nib-spark-1 {
         transform-box: fill-box;
         transform-origin: center;
-        animation: sparkTwinkle 2.6s ease-in-out 1.2s infinite;
+        animation: sparkTwinkle 2.6s ease-in-out 1.1s infinite;
       }
       .nib-spark-2 {
         transform-box: fill-box;
         transform-origin: center;
-        animation: sparkTwinkle 2.6s ease-in-out 2.3s infinite;
+        animation: sparkTwinkle 2.6s ease-in-out 2.2s infinite;
       }
       .main-spark {
         transform-box: fill-box;
@@ -38,17 +38,17 @@
           transform: translate(0px, 0px) rotate(0deg);
         }
         50% {
-          transform: translate(1.5px, -3.5px) rotate(2.4deg);
+          transform: translate(1.5px, -3.2px) rotate(2.2deg);
         }
       }
       @keyframes sparkTwinkle {
         0%, 100% {
-          opacity: 0.28;
+          opacity: 0.25;
           transform: scale(0.75) rotate(0deg);
         }
         50% {
           opacity: 1;
-          transform: scale(1.18) rotate(16deg);
+          transform: scale(1.16) rotate(14deg);
         }
       }
       @keyframes mainSparkPulse {
@@ -57,7 +57,7 @@
           opacity: 0.95;
         }
         50% {
-          transform: scale(1.09);
+          transform: scale(1.08);
           opacity: 1;
         }
       }
@@ -68,37 +68,37 @@
       }
     </style>
 
-    <!-- Continuous color-cycling spectrum for the stylus squiggle and accents -->
-    <linearGradient id="squiggle-cycle" x1="110" y1="172" x2="585" y2="162" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#34a853">
-        <animate attributeName="stop-color" values="#34a853;#c6ff00;#4285f4;#a142f4;#ff63a0;#ffcc00;#34a853" dur="5.5s" repeatCount="indefinite" />
+    <!-- Stretched two-tone gradient that smoothly cycles colors (never busy or rainbowy) -->
+    <linearGradient id="squiggle-cycle" x1="270" y1="170" x2="610" y2="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4285f4">
+        <animate attributeName="stop-color" values="#4285f4;#8964f7;#d96570;#fbbc04;#34a853;#1cb5e0;#4285f4" dur="9s" repeatCount="indefinite" />
       </stop>
-      <stop offset="25%" stop-color="#c6ff00">
-        <animate attributeName="stop-color" values="#c6ff00;#4285f4;#a142f4;#ff63a0;#ffcc00;#34a853;#c6ff00" dur="5.5s" repeatCount="indefinite" />
-      </stop>
-      <stop offset="50%" stop-color="#4285f4">
-        <animate attributeName="stop-color" values="#4285f4;#a142f4;#ff63a0;#ffcc00;#34a853;#c6ff00;#4285f4" dur="5.5s" repeatCount="indefinite" />
-      </stop>
-      <stop offset="75%" stop-color="#a142f4">
-        <animate attributeName="stop-color" values="#a142f4;#ff63a0;#ffcc00;#34a853;#c6ff00;#4285f4;#a142f4" dur="5.5s" repeatCount="indefinite" />
-      </stop>
-      <stop offset="100%" stop-color="#ff63a0">
-        <animate attributeName="stop-color" values="#ff63a0;#ffcc00;#34a853;#c6ff00;#4285f4;#a142f4;#ff63a0" dur="5.5s" repeatCount="indefinite" />
+      <stop offset="100%" stop-color="#8964f7">
+        <animate attributeName="stop-color" values="#8964f7;#d96570;#fbbc04;#34a853;#1cb5e0;#4285f4;#8964f7" dur="9s" repeatCount="indefinite" />
       </stop>
     </linearGradient>
 
-    <!-- Cycling gradient for the Gemini sparkle and stylus LED ring -->
+    <!-- Matching stretched two-tone gradient for the Gemini sparkle and stylus accent ring -->
     <linearGradient id="spark-cycle" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#c6ff00">
-        <animate attributeName="stop-color" values="#c6ff00;#4285f4;#a142f4;#ff63a0;#ffcc00;#34a853;#c6ff00" dur="5.5s" repeatCount="indefinite" />
+      <stop offset="0%" stop-color="#4285f4">
+        <animate attributeName="stop-color" values="#4285f4;#8964f7;#d96570;#fbbc04;#34a853;#1cb5e0;#4285f4" dur="9s" repeatCount="indefinite" />
       </stop>
-      <stop offset="55%" stop-color="#34a853">
-        <animate attributeName="stop-color" values="#34a853;#c6ff00;#4285f4;#a142f4;#ff63a0;#ffcc00;#34a853" dur="5.5s" repeatCount="indefinite" />
-      </stop>
-      <stop offset="100%" stop-color="#4285f4">
-        <animate attributeName="stop-color" values="#4285f4;#a142f4;#ff63a0;#ffcc00;#34a853;#c6ff00;#4285f4" dur="5.5s" repeatCount="indefinite" />
+      <stop offset="100%" stop-color="#8964f7">
+        <animate attributeName="stop-color" values="#8964f7;#d96570;#fbbc04;#34a853;#1cb5e0;#4285f4;#8964f7" dur="9s" repeatCount="indefinite" />
       </stop>
     </linearGradient>
+
+    <!-- Smooth fade-out mask toward the trailing tail of the stylus stroke -->
+    <linearGradient id="squiggle-fade-grad" x1="310" y1="0" x2="534" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#000000" />
+      <stop offset="22%" stop-color="#3a3a3a" />
+      <stop offset="56%" stop-color="#c8c8c8" />
+      <stop offset="82%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#ffffff" />
+    </linearGradient>
+    <mask id="squiggle-fade-mask" maskUnits="userSpaceOnUse" x="280" y="120" width="290" height="96">
+      <rect x="280" y="120" width="290" height="96" fill="url(#squiggle-fade-grad)" />
+    </mask>
 
     <!-- Sleek stylus metallic barrel & cone shading -->
     <linearGradient id="stylus-body" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -119,9 +119,9 @@
       <stop offset="100%" stop-color="#4d5563" />
     </linearGradient>
 
-    <!-- Soft neon glow for the ink squiggle -->
-    <filter id="squiggle-glow" x="-15%" y="-60%" width="130%" height="220%">
-      <feGaussianBlur stdDeviation="5.5" result="blur" />
+    <!-- Soft ambient glow for the ink stroke -->
+    <filter id="squiggle-glow" x="-25%" y="-80%" width="150%" height="260%">
+      <feGaussianBlur stdDeviation="5.2" result="blur" />
     </filter>
     <filter id="tip-glow" x="-120%" y="-120%" width="340%" height="340%">
       <feGaussianBlur stdDeviation="3.2" />
@@ -137,22 +137,22 @@
   </g>
   <text x="320" y="137" text-anchor="start" fill="#ffffff" font-family="'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="76" font-weight="700" letter-spacing="-1.8">Blitz</text>
 
-  <!-- Color-Cycling Hand-Drawn Squiggle (3 layers: ambient glow, crisp ink, specular shine) -->
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 148 186 C 194 154, 236 206, 290 178 C 344 150, 386 202, 448 176 C 498 154, 532 194, 574 154" stroke="url(#squiggle-cycle)" stroke-width="18" opacity="0.46" filter="url(#squiggle-glow)" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0">
-      <animate attributeName="stroke-dashoffset" from="1000" to="0" dur="1.45s" calcMode="spline" keyTimes="0;1" keySplines="0.22 0.61 0.36 1" fill="freeze" />
+  <!-- Short, Fading Two-Tone Color-Cycling Stylus Trail -->
+  <g mask="url(#squiggle-fade-mask)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 312 172 C 362 156, 404 188, 460 172 C 492 163, 514 159, 530 148" stroke="url(#squiggle-cycle)" stroke-width="16" opacity="0.44" filter="url(#squiggle-glow)" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0">
+      <animate attributeName="stroke-dashoffset" from="1000" to="0" dur="1.15s" calcMode="spline" keyTimes="0;1" keySplines="0.22 0.61 0.36 1" fill="freeze" />
     </path>
-    <path d="M 148 186 C 194 154, 236 206, 290 178 C 344 150, 386 202, 448 176 C 498 154, 532 194, 574 154" stroke="url(#squiggle-cycle)" stroke-width="8.5" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0">
-      <animate attributeName="stroke-dashoffset" from="1000" to="0" dur="1.45s" calcMode="spline" keyTimes="0;1" keySplines="0.22 0.61 0.36 1" fill="freeze" />
+    <path d="M 312 172 C 362 156, 404 188, 460 172 C 492 163, 514 159, 530 148" stroke="url(#squiggle-cycle)" stroke-width="7.8" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0">
+      <animate attributeName="stroke-dashoffset" from="1000" to="0" dur="1.15s" calcMode="spline" keyTimes="0;1" keySplines="0.22 0.61 0.36 1" fill="freeze" />
     </path>
-    <path d="M 148 186 C 194 154, 236 206, 290 178 C 344 150, 386 202, 448 176 C 498 154, 532 194, 574 154" stroke="#ffffff" stroke-width="2.1" stroke-opacity="0.45" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0">
-      <animate attributeName="stroke-dashoffset" from="1000" to="0" dur="1.45s" calcMode="spline" keyTimes="0;1" keySplines="0.22 0.61 0.36 1" fill="freeze" />
+    <path d="M 312 172 C 362 156, 404 188, 460 172 C 492 163, 514 159, 530 148" stroke="#ffffff" stroke-width="2.0" stroke-opacity="0.42" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0">
+      <animate attributeName="stroke-dashoffset" from="1000" to="0" dur="1.15s" calcMode="spline" keyTimes="0;1" keySplines="0.22 0.61 0.36 1" fill="freeze" />
     </path>
   </g>
 
-  <!-- Animated Stylus Pen that writes the squiggle and settles gracefully at the tip -->
+  <!-- Animated Stylus Pen that writes the short trail and settles gracefully at the tip -->
   <g>
-    <animateMotion path="M 148 186 C 194 154, 236 206, 290 178 C 344 150, 386 202, 448 176 C 498 154, 532 194, 574 154" dur="1.45s" calcMode="spline" keyTimes="0;1" keySplines="0.22 0.61 0.36 1" fill="freeze" />
+    <animateMotion path="M 312 172 C 362 156, 404 188, 460 172 C 492 163, 514 159, 530 148" dur="1.15s" calcMode="spline" keyTimes="0;1" keySplines="0.22 0.61 0.36 1" fill="freeze" />
 
     <!-- Twinkling micro-sparkles near the glowing nib -->
     <path class="nib-spark-1" d="M-12 -24 C-11 -18.5 -8.5 -16 -3 -15 C-8.5 -14 -11 -11.5 -12 -6 C-13 -11.5 -15.5 -14 -21 -15 C-15.5 -16 -13 -18.5 -12 -24 Z" fill="url(#spark-cycle)" />
@@ -160,7 +160,7 @@
 
     <g class="stylus-idle">
       <!-- Glowing ink contact halo right at the nib tip -->
-      <circle cx="0" cy="0" r="7" fill="url(#spark-cycle)" opacity="0.7" filter="url(#tip-glow)" />
+      <circle cx="0" cy="0" r="7" fill="url(#spark-cycle)" opacity="0.68" filter="url(#tip-glow)" />
 
       <!-- Sleek Digital Stylus oriented at -42 degrees with tip at (0, 0) -->
       <g transform="rotate(-42)">

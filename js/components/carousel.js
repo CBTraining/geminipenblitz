@@ -3,8 +3,8 @@
  * Manages highlighted video slide cycling, auto-advance progress, touch gestures, and navigation.
  */
 
-import { isUsableDesignation, escapeHtml } from '../services/sheet-service.js?v=5.66.0';
-import { HoverPreviewManager } from './hover-preview.js?v=5.66.0';
+import { isUsableDesignation, escapeHtml } from '../services/sheet-service.js?v=5.67.0';
+import { HoverPreviewManager } from './hover-preview.js?v=5.67.0';
 
 export class HighlightCarousel {
   constructor(options = {}) {
