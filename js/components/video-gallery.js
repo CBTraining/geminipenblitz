@@ -4,18 +4,18 @@
  * non-flickering live updates, and theater modal playback.
  */
 
-import { PRELOADED_VIDEOS } from '../data/preloaded-videos.js?v=5.71.0';
-import { KNOWN_ASPECT_RATIOS } from '../data/aspect-ratios.js?v=5.71.0';
-import { HighlightCarousel } from './carousel.js?v=5.71.0';
-import { TheaterModal } from './theater-modal.js?v=5.71.0';
-import { HoverPreviewManager } from './hover-preview.js?v=5.71.0';
-import { createVideoCard } from './video-card.js?v=5.71.0';
-import { SheetSyncService } from '../services/live-sync.js?v=5.71.0';
+import { PRELOADED_VIDEOS } from '../data/preloaded-videos.js?v=5.72.0';
+import { KNOWN_ASPECT_RATIOS } from '../data/aspect-ratios.js?v=5.72.0';
+import { HighlightCarousel } from './carousel.js?v=5.72.0';
+import { TheaterModal } from './theater-modal.js?v=5.72.0';
+import { HoverPreviewManager } from './hover-preview.js?v=5.72.0';
+import { createVideoCard } from './video-card.js?v=5.72.0';
+import { SheetSyncService } from '../services/live-sync.js?v=5.72.0';
 import {
   isUsableDesignation,
   isHighlightedDesignation,
   computeVideosSignature
-} from '../services/sheet-service.js?v=5.71.0';
+} from '../services/sheet-service.js?v=5.72.0';
 
 export class VideoGalleryApp {
   constructor() {

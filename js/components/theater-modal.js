@@ -3,7 +3,7 @@
  * Handles auto-playing Google Drive video modal playback, controls, fullscreen, and keyboard navigation.
  */
 
-import { isUsableDesignation, getCategoryBadgeMeta } from '../services/sheet-service.js?v=5.71.0';
+import { isUsableDesignation, getCategoryBadgeMeta } from '../services/sheet-service.js?v=5.72.0';
 
 export class TheaterModal {
   constructor(options = {}) {

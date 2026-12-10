@@ -4,7 +4,7 @@
  * and offline fallback before live Google Sheet sync completes.
  */
 
-import { buildVideoObject, isUsableDesignation } from '../services/sheet-service.js?v=5.71.0';
+import { buildVideoObject, isUsableDesignation } from '../services/sheet-service.js?v=5.72.0';
 
 const RAW_VIDEOS = [
   [

@@ -12,10 +12,10 @@ export class ScrollLogoManager {
     this.narrativeCol = document.querySelector('.hero-narrative-col');
     this.carouselCol = document.querySelector('.hero-carousel-col');
     
-    this.initialScale = 1.0;   // crisp 1:1 pixel fidelity at 190px hero size
-    this.finalScale = 0.274;   // docked scale to ~52px height
-    this.scrollDistance = 380; // scroll px to fully dock
-    this.dockedOffsetY = 10;   // push down 10px when small to center within top black bar
+    this.initialScale = 1.0;   // crisp 1:1 pixel fidelity at 152px hero size
+    this.finalScale = 0.415;   // docked scale to ~63px height
+    this.scrollDistance = 340; // scroll px to fully dock
+    this.dockedOffsetY = 6;    // cleanly center docked logo inside top header zone
     this.ticking = false;
 
     if (!this.brandLink || !this.heroStage) return;
@@ -69,15 +69,15 @@ export class ScrollLogoManager {
     // Responsive scale & scroll distance
     if (window.innerWidth < 640) {
       this.initialScale = 1.0;
-      this.finalScale = 0.42;   // ~37px docked
+      this.finalScale = 0.52;   // ~40px docked
       this.scrollDistance = 220;
     } else if (window.innerWidth < 1024) {
       this.initialScale = 1.0;
-      this.finalScale = 0.35;   // ~45px docked
+      this.finalScale = 0.42;   // ~64px docked
       this.scrollDistance = 280;
     } else {
       this.initialScale = 1.0;
-      this.finalScale = 0.335;  // ~51px docked
+      this.finalScale = 0.415;  // ~63px docked
       this.scrollDistance = 340;
     }
 
