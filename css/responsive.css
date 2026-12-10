@@ -46,6 +46,13 @@
 }
 
 @media (max-width: 768px) {
+  .corner-partner-logo {
+    top: 18px;
+    left: 16px;
+  }
+  .corner-partner-logo-img {
+    height: 24px;
+  }
   .header-container,
   .main-content {
     width: 94%;
@@ -73,6 +80,15 @@
    ========================================================================== */
 
 @media (max-width: 640px) {
+  .corner-partner-logo {
+    top: 15px;
+    left: 14px;
+  }
+
+  .corner-partner-logo-img {
+    height: 20px;
+  }
+
   .header-container {
     width: 100%;
     max-width: 100%;

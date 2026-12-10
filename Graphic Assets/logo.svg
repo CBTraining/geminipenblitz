@@ -129,7 +129,7 @@
   </defs>
 
   <!-- Top Lockup Line -->
-  <text x="380" y="60" text-anchor="middle" fill="#ffffff" font-family="'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="48" font-weight="500" letter-spacing="-1.0">Stylus &amp; Android Tablet</text>
+  <text x="380" y="60" text-anchor="middle" fill="#ffffff" font-family="'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="52" font-weight="500" letter-spacing="-1.0">Stylus &amp; Tablet</text>
 
   <!-- Main Wordmark: Gemini Sparkle + Blitz -->
   <g class="main-spark">
@@ -139,20 +139,20 @@
 
   <!-- Color-Cycling Hand-Drawn Squiggle (3 layers: ambient glow, crisp ink, specular shine) -->
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 118 186 C 166 154, 210 206, 268 178 C 324 150, 368 202, 434 176 C 488 154, 526 196, 574 154" stroke="url(#squiggle-cycle)" stroke-width="18" opacity="0.46" filter="url(#squiggle-glow)" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0">
+    <path d="M 148 186 C 194 154, 236 206, 290 178 C 344 150, 386 202, 448 176 C 498 154, 532 194, 574 154" stroke="url(#squiggle-cycle)" stroke-width="18" opacity="0.46" filter="url(#squiggle-glow)" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0">
       <animate attributeName="stroke-dashoffset" from="1000" to="0" dur="1.45s" calcMode="spline" keyTimes="0;1" keySplines="0.22 0.61 0.36 1" fill="freeze" />
     </path>
-    <path d="M 118 186 C 166 154, 210 206, 268 178 C 324 150, 368 202, 434 176 C 488 154, 526 196, 574 154" stroke="url(#squiggle-cycle)" stroke-width="8.5" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0">
+    <path d="M 148 186 C 194 154, 236 206, 290 178 C 344 150, 386 202, 448 176 C 498 154, 532 194, 574 154" stroke="url(#squiggle-cycle)" stroke-width="8.5" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0">
       <animate attributeName="stroke-dashoffset" from="1000" to="0" dur="1.45s" calcMode="spline" keyTimes="0;1" keySplines="0.22 0.61 0.36 1" fill="freeze" />
     </path>
-    <path d="M 118 186 C 166 154, 210 206, 268 178 C 324 150, 368 202, 434 176 C 488 154, 526 196, 574 154" stroke="#ffffff" stroke-width="2.1" stroke-opacity="0.45" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0">
+    <path d="M 148 186 C 194 154, 236 206, 290 178 C 344 150, 386 202, 448 176 C 498 154, 532 194, 574 154" stroke="#ffffff" stroke-width="2.1" stroke-opacity="0.45" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0">
       <animate attributeName="stroke-dashoffset" from="1000" to="0" dur="1.45s" calcMode="spline" keyTimes="0;1" keySplines="0.22 0.61 0.36 1" fill="freeze" />
     </path>
   </g>
 
   <!-- Animated Stylus Pen that writes the squiggle and settles gracefully at the tip -->
   <g>
-    <animateMotion path="M 118 186 C 166 154, 210 206, 268 178 C 324 150, 368 202, 434 176 C 488 154, 526 196, 574 154" dur="1.45s" calcMode="spline" keyTimes="0;1" keySplines="0.22 0.61 0.36 1" fill="freeze" />
+    <animateMotion path="M 148 186 C 194 154, 236 206, 290 178 C 344 150, 386 202, 448 176 C 498 154, 532 194, 574 154" dur="1.45s" calcMode="spline" keyTimes="0;1" keySplines="0.22 0.61 0.36 1" fill="freeze" />
 
     <!-- Twinkling micro-sparkles near the glowing nib -->
     <path class="nib-spark-1" d="M-12 -24 C-11 -18.5 -8.5 -16 -3 -15 C-8.5 -14 -11 -11.5 -12 -6 C-13 -11.5 -15.5 -14 -21 -15 C-15.5 -16 -13 -18.5 -12 -24 Z" fill="url(#spark-cycle)" />

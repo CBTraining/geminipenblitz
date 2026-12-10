@@ -39,6 +39,14 @@ export class ScrollLogoManager {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
+    const cornerLogo = document.getElementById('corner-partner-logo');
+    if (cornerLogo) {
+      cornerLogo.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
     this.onScroll();
   }
 
