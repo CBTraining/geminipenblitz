@@ -1,0 +1,10 @@
+# Exclude non-site repository files and legacy archives from Cloudflare deployment
+archive/
+README.md
+DESIGN.md
+CNAME
+wrangler.jsonc
+.git/
+.gitignore
+.assetsignore
+node_modules/

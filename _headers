@@ -1,0 +1,30 @@
+# Always fetch fresh HTML and build version manifest so live auto-updates trigger immediately
+/
+  Cache-Control: no-cache, no-store, must-revalidate
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/version.json
+  Cache-Control: no-cache, no-store, must-revalidate
+  X-Content-Type-Options: nosniff
+
+# Cache static fonts and versioned assets cleanly at the edge
+/Fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/css/*
+  Cache-Control: public, max-age=86400
+  X-Content-Type-Options: nosniff
+
+/js/*
+  Cache-Control: public, max-age=86400
+  X-Content-Type-Options: nosniff
+
+/Graphic%20Assets/*
+  Cache-Control: public, max-age=86400
+  X-Content-Type-Options: nosniff
