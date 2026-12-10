@@ -3,8 +3,8 @@
  * Polls Google Sheet CSV with cache-busting, validates designations, and notifies on change.
  */
 
-import { GOOGLE_SHEET_ID, GOOGLE_SHEET_TABS, getTabCsvUrl } from '../config.js?v=5.64.0';
-import { isUsableDesignation, parseCSV } from './sheet-service.js?v=5.64.0';
+import { GOOGLE_SHEET_ID, GOOGLE_SHEET_TABS, getTabCsvUrl } from '../config.js?v=5.65.0';
+import { isUsableDesignation, parseCSV } from './sheet-service.js?v=5.65.0';
 
 const CACHE_STORAGE_KEY = 'gbblitz_cached_videos_v32';
 const CACHE_SIG_KEY = 'gbblitz_cached_sig_v32';

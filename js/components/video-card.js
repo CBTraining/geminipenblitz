@@ -1,10 +1,10 @@
 /**
  * GBBlitz - Video Card Component
  * Creates and renders individual video card elements for the gallery grid.
- * Version: 5.64.0
+ * Version: 5.65.0
  */
 
-import { escapeHtml } from '../services/sheet-service.js?v=5.64.0';
+import { escapeHtml } from '../services/sheet-service.js?v=5.65.0';
 
 /**
  * Creates an article element representing a video card.
