@@ -1,17 +1,26 @@
 /**
- * GBblitz - Google Sheet Background Sync Service
- * Polls Google Sheet CSV with cache-busting, validates designations, and notifies on change.
+ * Stylus & Tablet Blitz - Google Sheet Background Sync Service
+ * Polls Google Sheet CSV with abort timeouts, strict status enforcement,
+ * exponential backoff on failure, and signature-based diffing.
  */
 
-import { GOOGLE_SHEET_ID, GOOGLE_SHEET_TABS, getTabCsvUrl } from '../config.js?v=5.68.0';
-import { isUsableDesignation, parseCSV } from './sheet-service.js?v=5.68.0';
+import { GOOGLE_SHEET_ID, GOOGLE_SHEET_TABS, getTabCsvUrl } from '../config.js?v=5.69.0';
+import {
+  isUsableDesignation,
+  normalizeCategory,
+  extractDriveFileId,
+  buildVideoObject,
+  computeVideosSignature,
+  parseCSV
+} from './sheet-service.js?v=5.69.0';
 
-const CACHE_STORAGE_KEY = 'gbblitz_cached_videos_v32';
-const CACHE_SIG_KEY = 'gbblitz_cached_sig_v32';
+const CACHE_STORAGE_KEY = 'gbblitz_cached_videos_v33';
+const CACHE_SIG_KEY = 'gbblitz_cached_sig_v33';
 const MIN_COOLDOWN_MS = 30000; // 30s cooldown between visibility/focus syncs
+const FETCH_TIMEOUT_MS = 12000; // 12s abort timeout per sheet fetch
 
 function detectHeaders(headerRow) {
-  const map = { title: -1, link: -1, designation: -1, category: -1 };
+  const map = { title: -1, link: -1, status: -1, category: -1, device: -1 };
   if (!headerRow || headerRow.length === 0) return map;
 
   let statusIdx = -1;
@@ -23,6 +32,8 @@ function detectHeaders(headerRow) {
       map.title = idx;
     } else if (c.includes('link') || c.includes('url') || (c.includes('submit') && c.includes('video'))) {
       map.link = idx;
+    } else if (c.includes('device') || c.includes('product') || c.includes('model')) {
+      map.device = idx;
     } else if (c.includes('teach-back') || c.includes('sentiment') || c.includes('wave') || c.includes('blitz') || c.includes('category')) {
       map.category = idx;
     } else if (c.includes('status')) {
@@ -33,23 +44,20 @@ function detectHeaders(headerRow) {
   });
 
   if (statusIdx >= 0) {
-    map.designation = statusIdx;
+    map.status = statusIdx;
     if (map.category < 0 && designationIdx >= 0) {
       map.category = designationIdx;
     }
   } else if (designationIdx >= 0) {
-    map.designation = designationIdx;
+    map.status = designationIdx;
   }
 
   return map;
 }
 
-function normalizeCategory(val) {
-  if (!val) return 'Sentiment';
-  const clean = String(val).trim().toLowerCase();
-  if (clean.includes('teach')) return 'Teach-back';
-  if (clean.includes('sent')) return 'Sentiment';
-  return 'Sentiment';
+function isExactCategoryLabel(val) {
+  const clean = String(val || '').trim().toLowerCase();
+  return clean === 'sentiment' || clean === 'teach-back' || clean === 'teachback' || clean === 'teach back';
 }
 
 export class SheetSyncService {
@@ -63,7 +71,7 @@ export class SheetSyncService {
     this.isSyncing = false;
     this.timer = null;
     this.consecutiveFailures = 0;
-    this.hasDeliveredInitial = false;
+    this.listenersBound = false;
 
     // Hydrate last signature from cache if available
     try {
@@ -72,54 +80,56 @@ export class SheetSyncService {
   }
 
   /**
-   * Retrieves any cached video array from localStorage for zero-latency initial render,
-   * strictly verifying that only Approved or Highlighted videos are returned.
+   * Retrieves cached videos from localStorage for instant cold-start render,
+   * strictly validating Drive IDs and approval status.
    */
   static getCachedVideos() {
     try {
       const raw = localStorage.getItem(CACHE_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const validated = parsed.filter(v =>
-            v &&
-            typeof v.driveFileId === 'string' &&
-            /^[a-zA-Z0-9_-]+$/.test(v.driveFileId) &&
-            isUsableDesignation(v.designation)
-          ).map(v => ({
-            ...v,
-            id: 'drive-' + v.driveFileId,
-            thumbnail: 'https://lh3.googleusercontent.com/d/' + v.driveFileId + '=s800',
-            videoUrl: 'https://drive.google.com/file/d/' + v.driveFileId + '/preview',
-            streamUrl: 'https://drive.google.com/uc?export=download&id=' + v.driveFileId,
-            driveUrl: 'https://drive.google.com/file/d/' + v.driveFileId + '/view'
-          }));
-          if (validated.length > 0) return validated;
-        }
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed) || parsed.length === 0) return null;
+
+      const validated = [];
+      const seen = new Set();
+      for (const v of parsed) {
+        if (!v || !isUsableDesignation(v.designation)) continue;
+        const built = buildVideoObject({
+          fileId: v.driveFileId,
+          title: v.title,
+          designation: v.designation,
+          category: v.category || v.wave
+        });
+        if (!built || seen.has(built.driveFileId)) continue;
+        seen.add(built.driveFileId);
+        validated.push(built);
       }
-    } catch (_) {}
-    return null;
+      return validated.length > 0 ? validated : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   start() {
-    // Initial sync
     this.syncNow();
     this.startTimer();
 
-    // Respect tab visibility: pause polling when tab is in background
+    if (this.listenersBound) return;
+    this.listenersBound = true;
+
+    // Pause polling while tab is hidden; resume and sync if cooldown elapsed
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         this.stopTimer();
       } else {
         this.startTimer();
-        // Only trigger sync on return if minimum cooldown elapsed
         if (Date.now() - this.lastSyncTime > MIN_COOLDOWN_MS) {
           this.syncNow();
         }
       }
     });
 
-    // Window focus: only sync if cooldown elapsed and tab is active
+    // Window focus: only sync if cooldown elapsed and tab is visible
     window.addEventListener('focus', () => {
       if (!document.hidden && Date.now() - this.lastSyncTime > MIN_COOLDOWN_MS) {
         this.syncNow();
@@ -150,148 +160,156 @@ export class SheetSyncService {
     this.stopTimer();
   }
 
+  async fetchTabCsv(tabName) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS) : null;
+    try {
+      const url = getTabCsvUrl(this.sheetId, tabName) + '&_t=' + Date.now();
+      const res = await fetch(url, {
+        cache: 'no-store',
+        signal: controller ? controller.signal : undefined
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} for tab "${tabName}"`);
+      }
+      return await res.text();
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+    }
+  }
+
+  parseTabRows(rows) {
+    if (!rows || rows.length < 2) return [];
+    const headerMap = detectHeaders(rows[0]);
+    const tabVideos = [];
+
+    for (let i = 1; i < rows.length; i++) {
+      const row = rows[i];
+
+      // 1. Identify Drive file ID (prefer detected Link column, fallback scan across row)
+      let link = headerMap.link >= 0 ? (row[headerMap.link] || '').trim() : '';
+      let fileId = extractDriveFileId(link);
+      if (!fileId) {
+        for (let c = 0; c < row.length; c++) {
+          const val = (row[c] || '').trim();
+          const extracted = extractDriveFileId(val);
+          if (extracted && val.includes('http')) {
+            link = val;
+            fileId = extracted;
+            break;
+          }
+        }
+      }
+      if (!fileId) continue;
+
+      // 2. Identify approval status (strictly trust detected Status column when present)
+      let rawDesignation = headerMap.status >= 0 ? (row[headerMap.status] || '').trim() : '';
+      if (headerMap.status < 0 && !isUsableDesignation(rawDesignation)) {
+        for (let c = 0; c < row.length; c++) {
+          if (c === headerMap.title || c === headerMap.link || c === headerMap.device) continue;
+          const val = (row[c] || '').trim();
+          if (isUsableDesignation(val)) {
+            rawDesignation = val;
+            break;
+          }
+        }
+      }
+      if (!isUsableDesignation(rawDesignation)) continue;
+
+      // 3. Identify category (Teach-back or Sentiment)
+      let category = '';
+      if (headerMap.category >= 0 && row[headerMap.category]) {
+        category = normalizeCategory(row[headerMap.category]);
+      } else {
+        for (let c = 0; c < row.length; c++) {
+          if (c === headerMap.title || c === headerMap.link || c === headerMap.status || c === headerMap.device) continue;
+          const val = (row[c] || '').trim().toLowerCase();
+          if (val.includes('teach') || val.includes('sentiment')) {
+            category = normalizeCategory(val);
+            break;
+          }
+        }
+      }
+      if (!category) category = 'Sentiment';
+
+      // 4. Identify title (never clobber real titles containing words like "teach-back", never pick up Device column)
+      let title = headerMap.title >= 0 ? (row[headerMap.title] || '').trim() : '';
+      if (!title || title === link || isUsableDesignation(title) || isExactCategoryLabel(title)) {
+        for (let c = 0; c < row.length; c++) {
+          if (c === headerMap.link || c === headerMap.status || c === headerMap.category || c === headerMap.device) continue;
+          const val = (row[c] || '').trim();
+          if (!val || val === link || isUsableDesignation(val) || isExactCategoryLabel(val)) continue;
+          if (val.includes('@') || /^\d{1,2}\/\d{1,2}\/\d{4}/.test(val)) continue;
+          title = val;
+          break;
+        }
+      }
+
+      tabVideos.push({
+        fileId,
+        title: title || 'Stylus & Tablet Video',
+        rawDesignation,
+        category
+      });
+    }
+
+    return tabVideos;
+  }
+
   async syncNow() {
     if (this.isSyncing) return;
     this.isSyncing = true;
     this.lastSyncTime = Date.now();
 
     try {
+      const settled = await Promise.allSettled(
+        this.tabs.map(async (tabName) => {
+          const csvText = await this.fetchTabCsv(tabName);
+          return this.parseTabRows(parseCSV(csvText));
+        })
+      );
+
+      let successfulTabs = 0;
       const seenFileIds = new Set();
       const liveVideos = [];
 
-      const tabResults = await Promise.all(this.tabs.map(async (tabName) => {
-        try {
-          const url = getTabCsvUrl(this.sheetId, tabName) + '&_t=' + Date.now();
-          const res = await fetch(url, {
-            headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
-          });
-          if (!res.ok) return [];
-          const csvText = await res.text();
-          const rows = parseCSV(csvText);
-          if (rows.length < 1) return [];
-
-          const headerMap = detectHeaders(rows[0]);
-          const tabVideos = [];
-
-          for (let i = 1; i < rows.length; i++) {
-            const row = rows[i];
-            
-            // 1. Identify link & fileId
-            let link = (headerMap.link >= 0 ? (row[headerMap.link] || '').trim() : '');
-            let fileId = null;
-            let idMatch = link.match(/id=([a-zA-Z0-9_-]+)/) || link.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-            if (idMatch) {
-              fileId = idMatch[1];
-            } else {
-              for (let c = 0; c < row.length; c++) {
-                const val = (row[c] || '').trim();
-                const m = val.match(/id=([a-zA-Z0-9_-]+)/) || val.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-                if (m) {
-                  link = val;
-                  fileId = m[1];
-                  break;
-                }
-              }
-            }
-            if (!fileId) continue;
-
-            // 2. Identify designation (strictly Approved or Highlighted)
-            let rawDesignation = (headerMap.designation >= 0 ? (row[headerMap.designation] || '').trim() : '');
-            if (!isUsableDesignation(rawDesignation)) {
-              for (let c = 0; c < row.length; c++) {
-                const val = (row[c] || '').trim();
-                if (isUsableDesignation(val)) {
-                  rawDesignation = val;
-                  break;
-                }
-              }
-            }
-            if (!isUsableDesignation(rawDesignation)) continue;
-
-            // 3. Identify category (Sentiment or Teach-back)
-            let category = '';
-            if (headerMap.category >= 0 && row[headerMap.category]) {
-              category = normalizeCategory(row[headerMap.category]);
-            } else if (row[4] && (row[4].toLowerCase().includes('teach') || row[4].toLowerCase().includes('sent'))) {
-              category = normalizeCategory(row[4]);
-            } else {
-              for (let c = 0; c < row.length; c++) {
-                if (c === headerMap.title || c === headerMap.link) continue;
-                const val = (row[c] || '').trim().toLowerCase();
-                if (val.includes('teach') || val.includes('sentiment')) {
-                  category = normalizeCategory(val);
-                  break;
-                }
-              }
-            }
-            if (!category) category = 'Sentiment';
-
-            // 4. Identify title
-            let title = (headerMap.title >= 0 ? (row[headerMap.title] || '').trim() : '');
-            if (!title || title === link || isUsableDesignation(title) || title.toLowerCase() === 'sentiment' || title.toLowerCase().includes('teach-back')) {
-              for (let c = 0; c < row.length; c++) {
-                const val = (row[c] || '').trim();
-                if (!val || val === link || isUsableDesignation(val)) continue;
-                if (val.toLowerCase() === 'sentiment' || val.toLowerCase().includes('teach-back')) continue;
-                if (val.includes('@') || /^\d{1,2}\/\d{1,2}\/\d{4}/.test(val)) continue;
-                title = val;
-                break;
-              }
-            }
-
-            tabVideos.push({
-              fileId,
-              title: title || 'Googlebook Video',
-              rawDesignation,
-              category
-            });
-          }
-          return tabVideos;
-        } catch (tabErr) {
-          console.warn(`SheetSync: Error reading tab "${tabName}":`, tabErr.message);
-          return [];
+      for (const result of settled) {
+        if (result.status !== 'fulfilled') {
+          console.warn('SheetSync tab fetch failed:', result.reason?.message || result.reason);
+          continue;
         }
-      }));
-
-      // Flatten and deduplicate in order (earlier tabs take precedence)
-      for (const list of tabResults) {
-        for (const item of list) {
+        successfulTabs++;
+        for (const item of result.value) {
           if (seenFileIds.has(item.fileId)) continue;
           seenFileIds.add(item.fileId);
 
-          liveVideos.push({
-            id: 'drive-' + item.fileId,
-            driveFileId: item.fileId,
+          const video = buildVideoObject({
+            fileId: item.fileId,
             title: item.title,
             designation: item.rawDesignation,
-            type: item.rawDesignation,
-            wave: item.category,
-            category: item.category,
-            duration: 'HD',
-            thumbnail: 'https://lh3.googleusercontent.com/d/' + item.fileId + '=s800',
-            videoUrl: 'https://drive.google.com/file/d/' + item.fileId + '/preview',
-            streamUrl: 'https://drive.google.com/uc?export=download&id=' + item.fileId,
-            driveUrl: 'https://drive.google.com/file/d/' + item.fileId + '/view',
-            description: item.category + (item.rawDesignation && !item.rawDesignation.toLowerCase().includes('approved') ? ' • ' + item.rawDesignation : '')
+            category: item.category
           });
+          if (video) liveVideos.push(video);
         }
+      }
+
+      if (successfulTabs === 0) {
+        this.consecutiveFailures++;
+        return;
       }
 
       this.consecutiveFailures = 0;
 
-      // CRITICAL GUARD: Never wipe displayed videos if fetch returned 0 items
-      // (e.g. transient network glitch, rate limit, or temporary sheet issue)
+      // Guard: never wipe displayed videos if live sheet fetch returned 0 usable rows
       if (liveVideos.length === 0) {
         console.warn('SheetSync: Live fetch returned 0 usable videos. Retaining existing gallery videos.');
         return;
       }
 
-      const signature = liveVideos.map(v => `${v.driveFileId}_${v.title}_${v.designation}_${v.category}`).join('||');
-      if (this.lastSignature === signature && this.hasDeliveredInitial) return;
+      const signature = computeVideosSignature(liveVideos);
+      if (this.lastSignature === signature) return;
       this.lastSignature = signature;
-      this.hasDeliveredInitial = true;
 
-      // Persist in localStorage for instant cold start
       try {
         localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(liveVideos));
         localStorage.setItem(CACHE_SIG_KEY, signature);

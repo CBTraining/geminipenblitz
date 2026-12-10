@@ -1,24 +1,20 @@
 /**
- * GBBlitz - Video Card Component
+ * Stylus & Tablet Blitz - Video Card Component
  * Creates and renders individual video card elements for the gallery grid.
- * Version: 5.68.0
+ * Version: 5.69.0
  */
 
-import { escapeHtml } from '../services/sheet-service.js?v=5.68.0';
+import {
+  escapeHtml,
+  isHighlightedDesignation,
+  getCategoryBadgeMeta
+} from '../services/sheet-service.js?v=5.69.0';
 
 /**
  * Creates an article element representing a video card.
- *
- * @param {Object} video - Video data object.
- * @param {number} index - Index in filtered list.
- * @param {Object} options - Configuration options.
- * @param {boolean} [options.isPortrait=false] - Whether video thumbnail is portrait.
- * @param {Function} [options.onPlay] - Callback when card is clicked or triggered via keyboard.
- * @param {Function} [options.onRatioDetected] - Callback when image ratio is loaded: (ratio, isPortrait) => void.
- * @returns {HTMLElement} - The created `<article class="video-card">` element.
  */
 export function createVideoCard(video, index, { isPortrait = false, onPlay, onRatioDetected } = {}) {
-  const isHighlight = (video.designation || '').trim().toLowerCase().includes('highlight');
+  const isHighlight = isHighlightedDesignation(video.designation);
   const thumbBadgeHtml = isHighlight ? `
       <div class="thumb-badges">
         <span class="type-pill badge-highlight">
@@ -27,7 +23,7 @@ export function createVideoCard(video, index, { isPortrait = false, onPlay, onRa
       </div>` : '';
 
   const card = document.createElement('article');
-  card.className = 'video-card ' + 
+  card.className = 'video-card ' +
     (isHighlight ? 'card-highlight ' : '') +
     (isPortrait ? 'is-portrait' : 'is-landscape');
   card.dataset.videoId = video.id;
@@ -35,24 +31,18 @@ export function createVideoCard(video, index, { isPortrait = false, onPlay, onRa
   card.setAttribute('role', 'button');
   card.setAttribute('tabindex', '0');
 
-  const cat = video.category || video.wave || 'Sentiment';
-  const isTeachBack = cat.toLowerCase().includes('teach');
-  const catLabel = isTeachBack ? 'TEACH-BACK' : 'SENTIMENT';
-  const catStyle = isTeachBack
-    ? 'background: #34a853 !important; color: #ffffff !important; border: none !important; font-weight: 700 !important; box-shadow: 0 2px 10px rgba(52, 168, 83, 0.42) !important;'
-    : 'background: #4285f4 !important; color: #ffffff !important; border: none !important; font-weight: 700 !important; box-shadow: 0 2px 10px rgba(66, 133, 244, 0.38) !important;';
-
+  const badge = getCategoryBadgeMeta(video.category || video.wave);
   const safeId = escapeHtml(video.id);
   const safeThumb = escapeHtml(video.thumbnail);
   const safeTitle = escapeHtml(video.title);
 
   card.innerHTML = `
     <div class="video-thumb-wrap" id="thumb-wrap-${safeId}">
-      <img 
-        class="video-thumb-img" 
-        src="${safeThumb}" 
-        alt="${safeTitle}" 
-        loading="${index < 6 ? 'eager' : 'lazy'}" 
+      <img
+        class="video-thumb-img"
+        src="${safeThumb}"
+        alt="${safeTitle}"
+        loading="${index < 6 ? 'eager' : 'lazy'}"
       />
 
       <!-- Hover Preview Slot -->
@@ -77,7 +67,7 @@ export function createVideoCard(video, index, { isPortrait = false, onPlay, onRa
     <div class="video-card-body">
       <h3 class="video-title" title="${safeTitle}">${safeTitle}</h3>
       <div class="video-meta-row">
-        <span class="video-wave-tag video-category-tag" data-category="${isTeachBack ? 'Teach-back' : 'Sentiment'}" data-wave="${isTeachBack ? 'Teach-back' : 'Sentiment'}" style="${catStyle}">${catLabel}</span>
+        <span class="video-wave-tag video-category-tag" data-category="${badge.category}" data-wave="${badge.category}" style="${badge.style}">${badge.label}</span>
       </div>
     </div>
   `;
@@ -95,7 +85,7 @@ export function createVideoCard(video, index, { isPortrait = false, onPlay, onRa
     });
   }
 
-  // Dynamic aspect ratio detection and sequential fallback ladder
+  // Dynamic aspect ratio detection and sequential thumbnail fallback ladder
   const thumbImg = card.querySelector('.video-thumb-img');
   if (thumbImg) {
     let step = 0;
@@ -113,15 +103,15 @@ export function createVideoCard(video, index, { isPortrait = false, onPlay, onRa
     });
 
     const detect = () => {
-      if (thumbImg.naturalWidth && thumbImg.naturalHeight) {
-        const ratio = thumbImg.naturalWidth / thumbImg.naturalHeight;
-        const isPort = isPortrait || card.classList.contains('is-portrait') || ratio < 0.95;
-        card.classList.toggle('is-portrait', isPort);
-        card.classList.toggle('is-landscape', !isPort);
-        video.thumbnail = thumbImg.src;
-        if (typeof onRatioDetected === 'function') {
-          onRatioDetected(ratio, isPort);
-        }
+      if (!thumbImg.naturalWidth || !thumbImg.naturalHeight) return;
+      if (thumbImg.src.includes('video-placeholder.svg')) return;
+      const ratio = thumbImg.naturalWidth / thumbImg.naturalHeight;
+      const isPort = ratio < 0.95;
+      card.classList.toggle('is-portrait', isPort);
+      card.classList.toggle('is-landscape', !isPort);
+      video.thumbnail = thumbImg.src;
+      if (typeof onRatioDetected === 'function') {
+        onRatioDetected(ratio, isPort);
       }
     };
     if (thumbImg.complete && thumbImg.naturalWidth) {

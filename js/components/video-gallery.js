@@ -1,36 +1,44 @@
 /**
- * GBblitz - Video Gallery Application
- * Coordinates highlighted carousel, video grid, wave filters, live search, and theater modal.
+ * Stylus & Tablet Blitz - Video Gallery Application
+ * Coordinates highlighted carousel, video grid, category filters, debounced live search,
+ * non-flickering live updates, and theater modal playback.
  */
 
-import { PRELOADED_VIDEOS } from '../data/preloaded-videos.js?v=5.68.0';
-import { KNOWN_ASPECT_RATIOS } from '../data/aspect-ratios.js?v=5.68.0';
-import { HighlightCarousel } from './carousel.js?v=5.68.0';
-import { TheaterModal } from './theater-modal.js?v=5.68.0';
-import { HoverPreviewManager } from './hover-preview.js?v=5.68.0';
-import { createVideoCard } from './video-card.js?v=5.68.0';
-import { SheetSyncService } from '../services/live-sync.js?v=5.68.0';
-import { isUsableDesignation } from '../services/sheet-service.js?v=5.68.0';
+import { PRELOADED_VIDEOS } from '../data/preloaded-videos.js?v=5.69.0';
+import { KNOWN_ASPECT_RATIOS } from '../data/aspect-ratios.js?v=5.69.0';
+import { HighlightCarousel } from './carousel.js?v=5.69.0';
+import { TheaterModal } from './theater-modal.js?v=5.69.0';
+import { HoverPreviewManager } from './hover-preview.js?v=5.69.0';
+import { createVideoCard } from './video-card.js?v=5.69.0';
+import { SheetSyncService } from '../services/live-sync.js?v=5.69.0';
+import {
+  isUsableDesignation,
+  isHighlightedDesignation,
+  computeVideosSignature
+} from '../services/sheet-service.js?v=5.69.0';
 
 export class VideoGalleryApp {
   constructor() {
     const cached = SheetSyncService.getCachedVideos();
     const rawVideos = (cached && cached.length > 0) ? cached : PRELOADED_VIDEOS;
     this.videos = rawVideos.filter(v => isUsableDesignation(v.designation));
+    this.renderedSignature = computeVideosSignature(this.videos);
     this.activeWave = 'all';
     this.searchQuery = '';
+    this.searchDebounceTimer = null;
     this.currentModalIndex = -1;
+    this.activeModalList = [];
 
     // Calibrated aspect ratios dictionary & desktop hover preview manager
     this.aspectRatioCache = { ...KNOWN_ASPECT_RATIOS };
-    this.hoverPreviewManager = new HoverPreviewManager({ delayMs: 120 });
+    this.hoverPreviewManager = new HoverPreviewManager({ delayMs: 350 });
     this.cardRevealObserver = null;
 
     this.initElements();
 
     // 1. Initialize Sub-Components
     this.carousel = new HighlightCarousel({
-      onPlayVideo: (videoId) => this.openTheaterModal(videoId),
+      onPlayVideo: (videoId) => this.openTheaterModal(videoId, { preferAllVideos: true }),
       hoverPreviewManager: this.hoverPreviewManager,
       aspectRatioCache: this.aspectRatioCache
     });
@@ -63,16 +71,19 @@ export class VideoGalleryApp {
 
   extractHighlightedVideos(videoList) {
     if (!videoList || videoList.length === 0) return [];
-    return videoList.filter(v => {
-      const d = (v.designation || '').trim().toLowerCase().replace(/[!.,]/g, '');
-      return d === 'highlighted' || d === 'highlight';
-    });
+    return videoList.filter(v => isHighlightedDesignation(v.designation));
   }
 
   handleLiveUpdate(liveVideos) {
     if (!liveVideos || liveVideos.length === 0) return;
     const validated = liveVideos.filter(v => isUsableDesignation(v.designation));
     if (validated.length === 0) return;
+
+    // Skip redundant DOM rebuilds when live data matches what is already rendered
+    const nextSignature = computeVideosSignature(validated);
+    if (nextSignature === this.renderedSignature) return;
+
+    this.renderedSignature = nextSignature;
     this.videos = validated;
     this.carousel.setVideos(this.extractHighlightedVideos(this.videos));
     this.updateWaveCounts();
@@ -85,10 +96,13 @@ export class VideoGalleryApp {
   }
 
   getFilteredVideos() {
+    const active = (this.activeWave || 'all').toLowerCase();
+    const q = this.searchQuery.toLowerCase().trim();
+
     return this.videos.filter(video => {
       if (!isUsableDesignation(video.designation)) return false;
       const cat = (video.category || video.wave || '').toLowerCase();
-      const active = (this.activeWave || 'all').toLowerCase();
+
       let matchesFilter = active === 'all';
       if (!matchesFilter) {
         if (active.includes('teach')) {
@@ -99,28 +113,23 @@ export class VideoGalleryApp {
           matchesFilter = cat === active;
         }
       }
-      const q = this.searchQuery.toLowerCase().trim();
-      const matchesSearch = !q || 
-        video.title.toLowerCase().includes(q) || 
-        cat.includes(q) || 
-        video.designation.toLowerCase().includes(q);
-      return matchesFilter && matchesSearch;
-    });
-  }
+      if (!matchesFilter) return false;
 
-  getBadgeClass(designation) {
-    const t = (designation || '').trim().toLowerCase().replace(/[!.,]/g, '');
-    if (t === 'highlighted' || t === 'highlight') return 'badge-highlight';
-    if (t === 'approved') return 'badge-approved';
-    return 'badge-general';
+      if (!q) return true;
+      return (
+        video.title.toLowerCase().includes(q) ||
+        cat.includes(q) ||
+        video.designation.toLowerCase().includes(q)
+      );
+    });
   }
 
   renderVideoGrid() {
     if (!this.videoGrid) return;
     if (this.hoverPreviewManager) this.hoverPreviewManager.stopActive();
     const filtered = this.getFilteredVideos();
-    const currentLabel = this.activeWave === 'all' 
-      ? 'All Videos' 
+    const currentLabel = this.activeWave === 'all'
+      ? 'All Videos'
       : (this.activeWave.toLowerCase().includes('teach') ? 'Teach-back' : 'Sentiment');
 
     if (filtered.length === 0) {
@@ -129,14 +138,14 @@ export class VideoGalleryApp {
         this.emptyState.style.display = 'block';
         const p = this.emptyState.querySelector('p');
         if (p) {
-          p.textContent = this.videos.length === 0 
-            ? 'Awaiting approved video submissions from the Google Sheet.' 
+          p.textContent = this.videos.length === 0
+            ? 'Awaiting approved video submissions from the Google Sheet.'
             : 'Try adjusting your search terms or selecting another category.';
         }
       }
       if (this.videoCountBadge) {
-        this.videoCountBadge.textContent = this.videos.length === 0 
-          ? '0 videos approved' 
+        this.videoCountBadge.textContent = this.videos.length === 0
+          ? '0 videos approved'
           : 'No videos found in ' + currentLabel;
       }
       return;
@@ -149,7 +158,6 @@ export class VideoGalleryApp {
 
     this.videoGrid.innerHTML = '';
     const fragment = document.createDocumentFragment();
-    const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
     if (this.cardRevealObserver) {
       this.cardRevealObserver.disconnect();
@@ -171,7 +179,8 @@ export class VideoGalleryApp {
     }
 
     filtered.forEach((video, index) => {
-      const isPortrait = this.aspectRatioCache[video.driveFileId] && this.aspectRatioCache[video.driveFileId] < 0.95;
+      const cachedRatio = this.aspectRatioCache[video.driveFileId];
+      const isPortrait = typeof cachedRatio === 'number' && cachedRatio < 0.95;
 
       const card = createVideoCard(video, index, {
         isPortrait,
@@ -199,20 +208,32 @@ export class VideoGalleryApp {
     this.videoGrid.appendChild(fragment);
   }
 
-  openTheaterModal(videoId) {
+  openTheaterModal(videoId, { preferAllVideos = false } = {}) {
     if (this.hoverPreviewManager) this.hoverPreviewManager.stopActive();
+
     const filtered = this.getFilteredVideos();
-    const index = filtered.findIndex(v => v.id === videoId);
+    let list = preferAllVideos ? this.videos : filtered;
+    let index = list.findIndex(v => v.id === videoId);
+
+    // Fallback to full video list so highlighted carousel clicks always open even when filtered
+    if (index === -1) {
+      list = this.videos;
+      index = list.findIndex(v => v.id === videoId);
+    }
     if (index === -1) return;
 
+    this.activeModalList = list;
     this.currentModalIndex = index;
-    const video = filtered[index];
+    const video = list[index];
+
     let aspect = this.aspectRatioCache[video.driveFileId];
-    if (!aspect) {
-      const safeVideoId = (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(video.id) : String(video.id).replace(/["\\]/g, '\\$&');
+    if (!aspect && this.videoGrid) {
+      const safeVideoId = (typeof CSS !== 'undefined' && CSS.escape)
+        ? CSS.escape(video.id)
+        : String(video.id).replace(/["\\]/g, '\\$&');
       const card = this.videoGrid.querySelector(`[data-video-id="${safeVideoId}"]`);
       const thumb = card ? card.querySelector('.video-thumb-img') : null;
-      if (thumb && thumb.naturalWidth && thumb.naturalHeight) {
+      if (thumb && thumb.naturalWidth && thumb.naturalHeight && !thumb.src.includes('video-placeholder.svg')) {
         aspect = thumb.naturalWidth / thumb.naturalHeight;
         this.aspectRatioCache[video.driveFileId] = aspect;
       }
@@ -225,15 +246,16 @@ export class VideoGalleryApp {
   }
 
   navigateTheater(direction) {
-    const filtered = this.getFilteredVideos();
-    if (filtered.length === 0) return;
-    const newIndex = (this.currentModalIndex + direction + filtered.length) % filtered.length;
-    this.openTheaterModal(filtered[newIndex].id);
+    const list = (this.activeModalList && this.activeModalList.length > 0)
+      ? this.activeModalList
+      : this.getFilteredVideos();
+    if (list.length === 0) return;
+    const newIndex = (this.currentModalIndex + direction + list.length) % list.length;
+    this.openTheaterModal(list[newIndex].id, { preferAllVideos: list === this.videos });
   }
 
   updateWaveCounts() {
     if (!this.waveFilters) return;
-    // User requested filters not show the number of videos in that grouping
     const pills = this.waveFilters.querySelectorAll('.filter-pill');
     pills.forEach(btn => {
       const cat = (btn.dataset.category || btn.dataset.wave || '').toLowerCase();
@@ -246,8 +268,17 @@ export class VideoGalleryApp {
   initEventListeners() {
     if (this.videoSearchInput) {
       this.videoSearchInput.addEventListener('input', (e) => {
-        this.searchQuery = e.target.value;
-        this.renderVideoGrid();
+        const nextQuery = e.target.value;
+        if (this.searchDebounceTimer) {
+          clearTimeout(this.searchDebounceTimer);
+        }
+        this.searchDebounceTimer = setTimeout(() => {
+          this.searchDebounceTimer = null;
+          if (this.searchQuery !== nextQuery) {
+            this.searchQuery = nextQuery;
+            this.renderVideoGrid();
+          }
+        }, 120);
       });
     }
 

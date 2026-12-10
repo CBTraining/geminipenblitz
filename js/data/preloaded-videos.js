@@ -1,577 +1,130 @@
 /**
- * GBblitz - Preloaded Usable Videos Dataset
- * Compact representation expanding to full video objects on load (saving >80% bandwidth).
- * Contains all validated Wave 1-5 videos for instant offline / cold-start render.
+ * Stylus & Tablet Blitz - Preloaded Usable Videos Dataset
+ * Synced snapshot of validated TabletFeed videos for zero-latency cold-start
+ * and offline fallback before live Google Sheet sync completes.
  */
 
-import { isUsableDesignation } from '../services/sheet-service.js?v=5.68.0';
-
-function createVideo([fileId, title, designation, category]) {
-  const cat = (!category || category === 'Wave 1') ? 'Sentiment' : category;
-  return {
-    id: 'drive-' + fileId,
-    driveFileId: fileId,
-    title: title,
-    designation: designation,
-    type: designation,
-    wave: cat,
-    category: cat,
-    duration: 'HD',
-    thumbnail: 'https://lh3.googleusercontent.com/d/' + fileId + '=s800',
-    videoUrl: 'https://drive.google.com/file/d/' + fileId + '/preview',
-    streamUrl: 'https://drive.google.com/uc?export=download&id=' + fileId,
-    driveUrl: 'https://drive.google.com/file/d/' + fileId + '/view',
-    description: cat + (designation && !designation.toLowerCase().includes('approved') ? ' • ' + designation : '')
-  };
-}
+import { buildVideoObject, isUsableDesignation } from '../services/sheet-service.js?v=5.69.0';
 
 const RAW_VIDEOS = [
   [
-    "1IWtqhCz74IuOs7-gVLb0LQMB84sNfrQY",
-    "Pretty darn excited for Googlebook!",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1axmOmJ24OaqHojbD1Xg8edtikeyFfz-4",
-    "Sams reaction to Googlebook",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1ZBsuBDs3ty1C6CL2aidBxaTJuWODELDb",
-    "First thoughts",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1f2y45YARkgCFeH-MNv7eDvdduEYlr188",
-    "Stan Klip Personal Sentiment",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "10orpHS-vuqal8moH-Epjs89DswBaeFK_",
-    "Yovan's favorite google book",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1EMqP1UhiqWkFSN5mK9DyBnmk9P8fwd-t",
-    "Google book preview and Q and A (Riverhead)",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1dIafHbNqkNs5f9qbCBlqx3bIKTqKLIlH",
-    "Cole reacts to the new Googlebook",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1CbJcj8t5WK9eaOinwE28hhcqs56MkXwS",
-    "Microsoft RSA @ east colonial",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1WmkxqzC7HUXHV6GBOWGAzXXau9iy78io",
-    "Yaniel loves googlebook",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1dKI1nsIEpujh_4-_Pezs0zgAUZTTRZwh",
-    "2 Features liked about Google book",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1rQ7PewZ-TkFKnjJAKcKDZyhCRIfMC0Jo",
-    "Hundley Opinion",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1QMiHuj73R9TkkjZfhyH296E0UkScVpZl",
-    "Brandon from mobile reacting to Googlebooks",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1b_yC9kHiaTQJPSW0BduidDZ_RqGbomhy",
-    "Excitement",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1g-6D99wM0F9R9k_-hJlpU5h1wlkYyzoR",
-    "Chris favorite feature of Googlebooks",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1CFDhDQFXLAjLZYDr9A7E8IIz-RJdNcc9",
-    "Unboxing/Reaction",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1hOPUu60Aoim993eCGTEMc_h_kN1WVOlS",
-    "Store 1466 Hype Video",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1bkL3JwUGOD-5ITGGx-lY8xPCF2UOQbUx",
-    "Introduction",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1hv3Oxlx871ge8WlCZ6whRsmXdUVYH93w",
-    "Mooresville, NC Googlebook reveal",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1dxh1c-BrUzFoaJEEWyz_SUUigHXXKEZi",
-    "Manager Hype",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1guLLWjbJT80k9pW0n9hVurXcUkJpiDnu",
-    "Sentiment vid",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1Q12Jap9HsG6QpHh9xaAlB46AnecPO3Hh",
-    "Best buy 840 Josey - Sentiment",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1vACamfWbw_9ZDMWFYbGj6eAEk306HtR2",
-    "Reaction to Googlebook for the first time in St. Peters!",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1QPJrrRxsjV--lyeZf0S1gfOZrC89wRza",
-    "BBY 791 Googlebook Reaction",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "17CxQuRsj2JWHCRdvjiH4g12Uf1u6DYd_",
-    "Angie's awesome reaction",
+    "1Jlo0oCUjyClSd0RXhbnuXQ_BTKJRszGo",
+    "Garrett Orem Stylus video",
     "Highlight",
-    "Sentiment"
+    "Teach-back"
   ],
   [
-    "1tSdjdYXkFFOYSeKqywOOOwSYDIVTgO6i",
-    "Countryside Reactions",
+    "1Tfs5NpvQIMwhH8bKMFhvZvWQJRtnlGEM",
+    "Draw Your Dream Logo: Instant AI Designs with Gemini",
+    "Approved",
+    "Teach-back"
+  ],
+  [
+    "12ryYVplzzif1ETCkisAMdX8WKPbyGJkq",
+    "Turn Rough Doodles into Logos",
+    "Approved",
+    "Teach-back"
+  ],
+  [
+    "1jdotrxcx6K1_PgJk_tzJdyf4pa6CmZpx",
+    "Sketch to Reality: AI Design with Aiden",
+    "Approved",
+    "Teach-back"
+  ],
+  [
+    "1qclG6yns9EtZ60HWlDOB74WOPJhJrnZB",
+    "Turn Your Drawings into Apps with Gemini!",
+    "Approved",
+    "Teach-back"
+  ],
+  [
+    "105epfmPKt-2Y-hgXVEPVq2gLm0pAIjyp",
+    "How to Turn Your Tablet Hand Sketches into AI Logos!",
+    "Approved",
+    "Teach-back"
+  ],
+  [
+    "1r-XDzhDUYxtBPApp4sLiSekAH68fTF8s",
+    "Doodling with Gemini: Bringing S Pen Drawings to Life",
     "Approved",
     "Sentiment"
   ],
   [
-    "1TyqCpRGfMYD5BzTQmnAUuCDe1vBm8IX-",
-    "Microsoft VPL excitement",
+    "199ddmnwle-rwpLykvtsOsdjPweCLA9X8",
+    "I'm No Artist, But Watch Gemini Transform My Drawing",
     "Approved",
-    "Sentiment"
+    "Teach-back"
   ],
   [
-    "1GQUYNOhYJ5J1hUjdWu9xf-CZ2Raf3UqW",
-    "BBY 791 Googlebook Reaction 2",
+    "1aizTQyTknQOqYVcCLhv5ongb9PaFQ2_F",
+    "Tablet blitz video 1 store 147",
     "Approved",
-    "Sentiment"
+    "Teach-back"
   ],
   [
-    "12a8Sa4NuCrGbXl6oF9mzAbDV-PW9eGiV",
-    "Sentiment vid",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1pPgkJ5xFndeRBmFigU3o2TiViaX48VDJ",
-    "What were excited about with Googlebook",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1v9U_6V3-15KUab1Kj1fSLoAVXTshpuYN",
-    "Honest reactions!",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1YyJQohK9VHbgDJrzBLhrheNVZ_8Ve3Pv",
-    "Store #160 RSA hype check",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1VHEKzM5skIM2bLAv-OITNrJ4RyZTEKi2",
-    "More flint excitement lenovo",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1s5dZDjTh55rAGlMrT09Jf_OW_6U8jIYj",
-    "What im excited about with Googlebook",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "14ZPPVlj5iEEYnjxIAhsTCbKRp1Pf5MLL",
-    "Jeremy's favorite googlebook",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1KHaiFtg-g7FyUwO0ueiW_XWd255X_Q-t",
-    "Rsa favorite features of Googlebooks",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1jcSROwwSQEUErr5QBRNUQmlZhBEc0ZzT",
-    "Post Game Interview",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1xMleK2iEXiAE7Tky6bqhraVwL7n03kKt",
-    "Googlebook Sentiment - #463 Bangor, ME",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1yWdPaHogTAz_r1vTFA4MFHT2NDz8ATcs",
-    "Seamless integration",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1ujMmYI-t-zoHNCgsGfpRDLVkhPOtf3nF",
-    "Google book with Dave at Best Buy #386",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1O8gG0IGup1nrsrY_EYol8YAHIfLN4G58",
-    "Goooglebook top hits - #1790",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1gIUt0ZJvbherqkbEJ3dKcp2iZ6_7EamY",
-    "computer department impressions",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1cSrpi0FjeTo_AuoKcNcDPw7hlIbDiXYv",
-    "Premier unboxing",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1stffly46VVrP7jjoxExZ1Z14_zqdoTec",
-    "Sentiment from Shannon",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1AhJnOp2QHAJ3HTG7xWc_ub-9aZdCou-K",
-    "Sentiment from Alex",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1TWtTi3h-rWIDOhDznGdmRPk9sh-Aq7px",
-    "Gemini",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "11rv2vG1uddporQ128ud_OXIMx8MikLOZ",
-    "Googlebook sentiment.",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1ZT6ewBANqJli7CXThTlw98_fPWYfXEqx",
-    "Lexington Park Reaction",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "14u6iXv79s5uzfoAjtL_9ADXkJIPB6NXo",
-    "Googlebook preview They’re favorite features part 1 (stony brook)",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1VcsngHx_oqUz6JJJfrGwfmcSYqWPr65V",
-    "Excited for that Glowbar and more!",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1fsEgyQ3LO0RTv_dj1i1j0i8TmAi4QH_3",
-    "RSA's opinions on GoogleBook",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "13xxkS2mkzH7qslHyURtGNrlbxp34f-HT",
-    "Isaiah's first introduction to Googlebook",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1W0AUzfl2VCAmCMHKu_fiqTMlwbhAsMsC",
-    "Magic wow",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1h0tYGGKDNLYfLjJY8z4ReVjKWmWKMdZ-",
-    "Blue-shirt excitement",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1dD8XtwtxBT_7Loubv3JzeOV0a553h9nN",
-    "Xander Wilson's thoughts on Googlebook",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1GEmAuxUx07b1jFDmnl3Roc6QMj3ZOCU2",
-    "Butterfield Googlebook Reveal",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1WeOXsuP4RL0edUiCLKr5_KS6Sl1X5RzK",
-    "Thoughts",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1b8-EH9Jl-tVE7ECuD1XrHmHAMhU0KyNw",
-    "Googlebook Hype!",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1fOYfnPNyF4JIWZE1bLehW2pL90iVnSvG",
-    "Computing with interest",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1l_tUSXgMig40X9xhLIRo4mo_tDG4n_kd",
-    "Computing excitement",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1BhS66HijQvQdlVz4xnfiTMr-CsdHzfYj",
-    "Fullerton Googlebook sentiment 1",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1mekCcF0hoca_5DbX1J2cRQhkAPHflKe_",
-    "Reaction",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1i3mJJbWPZ2Q5qaiCVkZpmv_-h9us0mP3",
-    "Googleback Hype Train Ben from store #274",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1aDuiT4UsvDKGiMpj_RJFhk6wAEskch9j",
-    "Fullerton Googlebook sentiment 2",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1EYHHf1cAZhW_FiUKSHfBRiydPsAUYe47",
-    "RSAs positive feedback on Googlebook",
+    "1xSkAyzGPqYqtdMwIOKNABd5VMp9hNHYk",
+    "Broly shows off how to reimagine with a stylus and Gemini",
     "Highlight",
-    "Sentiment"
+    "Teach-back"
   ],
   [
-    "1_JvS4Dq6_8OKcKXiwby2eAmZChvGRgjP",
-    "Box opening reaction",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1oW1ofqsf8iDPMJw1ymfpPFjPXezO5rch",
-    "Googlebook Bayshore Party!",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1vlJjG6IOJyiIJlZ-dbX-Ccn0WaRraxy3",
-    "RSAs Excited about GoogleBook!",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1WqHXvJp4jVIaTn_kjEMayvn0EZJNDX0m",
-    "Mobile RSA - FL Mall",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1Ay5_ur6c6j9EwntO6J1GQkeqR8qYHY32",
-    "Manahawkin RSAs Excited about GoogleBook!",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "16LQLZaqCsLGIIIz9Al-ls5tpsUYRyknq",
-    "Jeanette from BBY425 - Jeremy Rising",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1ltlrTsF-EZfecL8xUgMyWn6s4jsv-QAI",
-    "Googlebook introduction",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "13fi6Cgq5gHUFrJ0db6_8qGxRw3XQ0eBU",
-    "Sentiment of Googlebook Software",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1smxEio9XcvpHggHCyYMTvDhRW1Zp-dmk",
-    "Kevin - Best Buy #1018",
+    "10hc4rtXl-b2dCm3DGOA26kUzLHfUxzV_",
+    "Miguel turns ideas into logos with Gemini",
     "Highlight",
-    "Sentiment"
+    "Teach-back"
   ],
   [
-    "1WsHpGnXgBsQRx-INNrdDD1ZQCG9YfJCK",
-    "Folsom 845 - 1",
+    "17DwWL14dyxZgQTSZMcesW6Q43n0gCcC7",
+    "Stylus Blitz Store #147 Ariel",
     "Approved",
-    "Sentiment"
+    "Teach-back"
   ],
   [
-    "1XNgrsbarkHfeULD7fjOLKB0ZqO4RA4k4",
-    "Folsom 845 - 2",
+    "1sUS6cLar4cafzbqf0wBeGqVDP2diipxW",
+    "Stylus Blitz Store #1051 Gary",
     "Approved",
-    "Sentiment"
+    "Teach-back"
   ],
   [
-    "13tEt40CwW6gQKYTbIHCqoHojbXFgQ6o1",
-    "Spec Excitement!",
+    "191qlNh7ug-vSAA5ALxK_Cc_e2rywmDqw",
+    "Reed adds a Xmas tree",
     "Approved",
-    "Sentiment"
+    "Teach-back"
   ],
   [
-    "1iXTPN7IQ11XE3HO-RXXTtQrq-B893nQp",
-    "DJ Crumbley",
+    "1rTCc6B6gUPpaS9qhQYDaClbxwNiFiMhj",
+    "Gemini on Android Tablet - from circles to plants!",
     "Approved",
-    "Sentiment"
+    "Teach-back"
   ],
   [
-    "13YW6hdEaEwJQt8gANA9NS1Q1ivOaUGKm",
-    "Top 3 Features about GoogleBook",
+    "1rjgp5UOKK-GjosB6m31yqpDeOMuef4gG",
+    "Interior Decoration using Gemini ♊ on the.Samsung Galaxy S10 FE tablet with BBY 763 RSA Austin Fukuoka",
     "Approved",
-    "Sentiment"
+    "Teach-back"
   ],
   [
-    "1TLdTHISq_NL2oA7tRYqEYFbFL55f44qr",
-    "South Bay",
+    "1KXsCjBfT7o2psErVgVEt0WzI8NFm3zv7",
+    "Only on Gemini!",
     "Approved",
-    "Sentiment"
+    "Teach-back"
   ],
   [
-    "1UGeYXUQ3chTkUl3xBkshW1hmy5rafdQ8",
-    "Googlebook preview in bestbuy 345 part 1. (Huntington)",
+    "10TKXN3k5lIzEF5o_bzqIQ34iC0RP7CaF",
+    "Turn Your Rough Sketches Into Logos Instantly Using Gemini",
     "Approved",
-    "Sentiment"
+    "Teach-back"
   ],
   [
-    "1xS3mFo3NuzHMB8OVkzI3WsrXtsWrkkst",
-    "Googlebook Sentiment - #1464 Augusta, ME",
+    "1-kd0XZJknZL-Fh9usMrdK_s1TgUM8xIH",
+    "Stylus Magic: Redesigning a Room in Seconds!",
     "Approved",
-    "Sentiment"
-  ],
-  [
-    "1fBd0xbivMgMAR7nRPxticb_IJBw56122",
-    "Levittown Googlebook Celebration",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1KmC91ONAoptT3kIw0o9budw4nqFt_0yQ",
-    "Annapolis Reaction",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "100N5ISuI3ZsjmDnnpDVWSjJXoMyWTE6t",
-    "Googlebook love.",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1aZWdlsh9es4Ap58mQAcFZMBfF95RT-dZ",
-    "Googlebook hype",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1FdcGN-RLkcx6aJoUVuZDy8wI_MpcI8kv",
-    "Googlebook interest",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1ecw2NYwDxOoOTwMD1exGcYokqyzJYzws",
-    "Loving the hype",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1xxr2qbrkSgmTxTgU3qtt4sHwE8m435qd",
-    "I'm excited",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1mDDGhJuDarKqivniY1xa437El1hrpOO1",
-    "Baldwin Googlebook Bonanza",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "16Lah5RNzJdbrvaBSrgATaEhYVaFDbiW4",
-    "Google book preview part 1 Best Buy 950",
-    "Approved",
-    "Sentiment"
-  ],
-  [
-    "1DlwHQfTYieD8K30D-dyZePoE3hEbeVfD",
-    "Excitement in Deptford NJ!",
-    "Approved",
-    "Sentiment"
+    "Teach-back"
   ]
 ];
 
-export const PRELOADED_VIDEOS = RAW_VIDEOS.map(createVideo);
+export const PRELOADED_VIDEOS = RAW_VIDEOS
+  .map(([fileId, title, designation, category]) =>
+    buildVideoObject({ fileId, title, designation, category })
+  )
+  .filter(v => v && isUsableDesignation(v.designation));

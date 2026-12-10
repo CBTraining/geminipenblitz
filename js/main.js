@@ -3,9 +3,9 @@
  * Orchestrates modular components cleanly on DOMContentLoaded.
  */
 
-import { VideoGalleryApp } from './components/video-gallery.js?v=5.68.0';
-import { RetrowaveGridBackground } from './components/retrowave-grid.js?v=5.68.0';
-import { ScrollLogoManager } from './components/scroll-logo.js?v=5.68.0';
+import { VideoGalleryApp } from './components/video-gallery.js?v=5.69.0';
+import { RetrowaveGridBackground } from './components/retrowave-grid.js?v=5.69.0';
+import { ScrollLogoManager } from './components/scroll-logo.js?v=5.69.0';
 
 document.addEventListener('DOMContentLoaded', () => {
   window.app = new VideoGalleryApp();

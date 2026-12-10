@@ -3,7 +3,7 @@
  * Handles auto-playing Google Drive video modal playback, controls, fullscreen, and keyboard navigation.
  */
 
-import { isUsableDesignation } from '../services/sheet-service.js?v=5.68.0';
+import { isUsableDesignation, getCategoryBadgeMeta } from '../services/sheet-service.js?v=5.69.0';
 
 export class TheaterModal {
   constructor(options = {}) {
@@ -39,18 +39,13 @@ export class TheaterModal {
     }
 
     if (this.title) this.title.textContent = video.title;
-    const cat = video.category || video.wave || 'Sentiment';
-    const isTeachBack = cat.toLowerCase().includes('teach');
-    const catLabel = isTeachBack ? 'TEACH-BACK' : 'SENTIMENT';
-    const catStyle = isTeachBack
-      ? 'background: #34a853 !important; color: #ffffff !important; border: none !important; font-weight: 700 !important; box-shadow: 0 2px 10px rgba(52, 168, 83, 0.42) !important;'
-      : 'background: #4285f4 !important; color: #ffffff !important; border: none !important; font-weight: 700 !important; box-shadow: 0 2px 10px rgba(66, 133, 244, 0.38) !important;';
+    const badge = getCategoryBadgeMeta(video.category || video.wave);
 
     if (this.categoryBadge) {
-      this.categoryBadge.textContent = catLabel;
-      this.categoryBadge.setAttribute('data-category', isTeachBack ? 'Teach-back' : 'Sentiment');
-      this.categoryBadge.setAttribute('data-wave', isTeachBack ? 'Teach-back' : 'Sentiment');
-      this.categoryBadge.style.cssText = catStyle;
+      this.categoryBadge.textContent = badge.label;
+      this.categoryBadge.setAttribute('data-category', badge.category);
+      this.categoryBadge.setAttribute('data-wave', badge.category);
+      this.categoryBadge.style.cssText = badge.style;
     }
     if (this.desc) {
       this.desc.textContent = '';

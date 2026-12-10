@@ -1,10 +1,13 @@
 /**
- * GBblitz - Highlighted Video Carousel Component
+ * Stylus & Tablet Blitz - Highlighted Video Carousel Component
  * Manages highlighted video slide cycling, auto-advance progress, touch gestures, and navigation.
  */
 
-import { isUsableDesignation, escapeHtml } from '../services/sheet-service.js?v=5.68.0';
-import { HoverPreviewManager } from './hover-preview.js?v=5.68.0';
+import {
+  isHighlightedDesignation,
+  getCategoryBadgeMeta,
+  escapeHtml
+} from '../services/sheet-service.js?v=5.69.0';
 
 export class HighlightCarousel {
   constructor(options = {}) {
@@ -29,10 +32,7 @@ export class HighlightCarousel {
   }
 
   setVideos(videos) {
-    this.videos = (videos || []).filter(v => {
-      const d = (v.designation || '').trim().toLowerCase().replace(/[!.,]/g, '');
-      return d === 'highlighted' || d === 'highlight';
-    });
+    this.videos = (videos || []).filter(v => isHighlightedDesignation(v.designation));
     this.render();
   }
 
@@ -55,43 +55,35 @@ export class HighlightCarousel {
     this.videos.forEach((video, index) => {
       const isApproved = (video.designation || '').toLowerCase().includes('approved');
       const desigPart = (!video.designation || isApproved) ? '' : ` • ${video.designation}`;
-      const isPortrait = video.isPortrait || (this.aspectRatioCache[video.driveFileId] && this.aspectRatioCache[video.driveFileId] < 0.95);
+      const cachedRatio = this.aspectRatioCache[video.driveFileId];
+      const isPortrait = video.isPortrait || (typeof cachedRatio === 'number' && cachedRatio < 0.95);
       const li = document.createElement('li');
       li.className = 'carousel-slide ' + (index === 0 ? 'active ' : '') + (isPortrait ? 'is-portrait' : 'is-landscape');
       li.style.cursor = 'pointer';
-      li.setAttribute('role', 'button');
-      li.setAttribute('tabindex', '0');
-      li.setAttribute('aria-label', `Play highlighted video: ${video.title}`);
 
-      const cat = video.category || video.wave || 'Sentiment';
-      const isTeachBack = cat.toLowerCase().includes('teach');
-      const catLabel = isTeachBack ? 'TEACH-BACK' : 'SENTIMENT';
-      const catStyle = isTeachBack
-        ? 'background: #34a853 !important; color: #ffffff !important; border: none !important; font-weight: 700 !important; box-shadow: 0 2px 10px rgba(52, 168, 83, 0.42) !important;'
-        : 'background: #4285f4 !important; color: #ffffff !important; border: none !important; font-weight: 700 !important; box-shadow: 0 2px 10px rgba(66, 133, 244, 0.38) !important;';
-
+      const badge = getCategoryBadgeMeta(video.category || video.wave);
       const safeId = escapeHtml(video.id);
       const safeThumb = escapeHtml(video.thumbnail);
       const safeTitle = escapeHtml(video.title);
       const safeDesigPart = escapeHtml(desigPart);
 
       li.innerHTML = `
-        <img 
-          class="carousel-img" 
-          src="${safeThumb}" 
-          alt="${safeTitle}" 
-          loading="${index === 0 ? 'eager' : 'lazy'}" 
+        <img
+          class="carousel-img"
+          src="${safeThumb}"
+          alt="${safeTitle}"
+          loading="${index === 0 ? 'eager' : 'lazy'}"
         />
         <div class="preview-iframe-slot" id="carousel-preview-slot-${safeId}"></div>
         <div class="carousel-overlay">
           <div class="carousel-caption">
             <div class="carousel-badge-row">
-              <span class="carousel-wave-badge carousel-category-badge" data-category="${isTeachBack ? 'Teach-back' : 'Sentiment'}" data-wave="${isTeachBack ? 'Teach-back' : 'Sentiment'}" style="${catStyle}">${catLabel}</span>
+              <span class="carousel-wave-badge carousel-category-badge" data-category="${badge.category}" data-wave="${badge.category}" style="${badge.style}">${badge.label}</span>
             </div>
             <h3 class="carousel-slide-title">${safeTitle}</h3>
-            <p class="carousel-slide-desc">${isTeachBack ? 'Teach-back' : 'Sentiment'}${safeDesigPart} • Featured Presentation</p>
-            
-            <button class="btn btn-primary carousel-play-btn" data-video-id="${safeId}">
+            <p class="carousel-slide-desc">${badge.category}${safeDesigPart} • Featured Presentation</p>
+
+            <button type="button" class="btn btn-primary carousel-play-btn" data-video-id="${safeId}" aria-label="Watch highlighted video: ${safeTitle}">
               <svg viewBox="0 0 24 24" fill="currentColor" class="btn-icon">
                 <polygon points="5 3 19 12 5 21 5 3"></polygon>
               </svg>
@@ -101,19 +93,11 @@ export class HighlightCarousel {
         </div>
       `;
 
-      // Click on entire slide / thumbnail opens video player
+      // Clicking anywhere on the slide opens the video player (button handles keyboard/a11y activation cleanly)
       li.addEventListener('click', (e) => {
         if (e.target.closest('.carousel-nav') || e.target.closest('.carousel-indicators')) return;
         if (this.hoverPreviewManager) this.hoverPreviewManager.stopActive();
         this.onPlayVideo(video.id);
-      });
-
-      li.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          if (this.hoverPreviewManager) this.hoverPreviewManager.stopActive();
-          this.onPlayVideo(video.id);
-        }
       });
 
       const playBtn = li.querySelector('.carousel-play-btn');
@@ -146,15 +130,15 @@ export class HighlightCarousel {
         });
 
         const detect = () => {
-          if (cImg.naturalWidth && cImg.naturalHeight) {
-            const ratio = cImg.naturalWidth / cImg.naturalHeight;
-            const isPort = isPortrait || li.classList.contains('is-portrait') || ratio < 0.95;
-            li.classList.toggle('is-portrait', isPort);
-            li.classList.toggle('is-landscape', !isPort);
-            video.thumbnail = cImg.src;
-            if (this.aspectRatioCache) {
-              this.aspectRatioCache[video.driveFileId] = ratio;
-            }
+          if (!cImg.naturalWidth || !cImg.naturalHeight) return;
+          if (cImg.src.includes('video-placeholder.svg')) return;
+          const ratio = cImg.naturalWidth / cImg.naturalHeight;
+          const isPort = ratio < 0.95;
+          li.classList.toggle('is-portrait', isPort);
+          li.classList.toggle('is-landscape', !isPort);
+          video.thumbnail = cImg.src;
+          if (this.aspectRatioCache) {
+            this.aspectRatioCache[video.driveFileId] = ratio;
           }
         };
         if (cImg.complete && cImg.naturalWidth) {
@@ -273,7 +257,6 @@ export class HighlightCarousel {
         const diffX = touchEndX - touchStartX;
         const diffY = touchEndY - touchStartY;
 
-        // Trigger slide transition when horizontal swipe exceeds 35px and is dominant axis
         if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 35) {
           if (diffX < 0) {
             this.nextSlide();
