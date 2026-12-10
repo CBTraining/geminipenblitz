@@ -24,7 +24,7 @@
   max-width: calc(100% + 56px);
   margin-left: -28px;
   margin-right: -28px;
-  padding: 1.15rem 1.6rem 1.05rem;
+  padding: 1.05rem 1.55rem 1rem;
   background: rgba(32, 33, 36, 0.86);
   backdrop-filter: blur(28px);
   -webkit-backdrop-filter: blur(28px);
@@ -32,16 +32,15 @@
   border-radius: var(--radius-card);
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8);
   box-sizing: border-box;
-  transition: 
-    padding var(--transition-fast), 
-    background var(--transition-fast), 
-    border-color var(--transition-fast), 
+  overflow-anchor: none;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
     box-shadow var(--transition-fast);
 }
 
 .gallery-header-row {
-  margin-bottom: 1.1rem;
-  transition: margin var(--transition-fast);
+  margin-bottom: 0.9rem;
 }
 
 .gallery-title-lockup {
@@ -53,22 +52,17 @@
 
 .gallery-title-lockup .section-title {
   margin-top: 0;
-  font-size: 1.65rem;
+  font-size: 1.55rem;
   letter-spacing: -0.01em;
   color: #ffffff;
   line-height: 1.2;
-  transition: font-size var(--transition-fast);
 }
 
 .gallery-sticky-header .section-desc {
   color: var(--text-secondary);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 400;
-  margin-top: 0.35rem;
-  max-height: 50px;
-  opacity: 1;
-  overflow: hidden;
-  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  margin-top: 0.3rem;
 }
 
 /* Filter & Search Bar inside Unified Sticky Container */
@@ -89,29 +83,13 @@
   min-width: 0;
 }
 
-/* Active Sticky (Stuck) State while scrolling through video grid */
+/* Active Sticky (Stuck) State: visual elevation only (zero height/layout change prevents scroll-loop shaking) */
 .gallery-sticky-header.is-stuck {
-  padding: 0.75rem 1.5rem 0.65rem;
   background: rgba(20, 22, 25, 0.95);
   border-color: rgba(52, 168, 83, 0.42);
-  box-shadow: 
+  box-shadow:
     0 16px 42px -8px rgba(0, 0, 0, 0.95),
     0 0 24px -4px rgba(52, 168, 83, 0.18);
-}
-
-.gallery-sticky-header.is-stuck .gallery-header-row {
-  margin-bottom: 0.55rem;
-}
-
-.gallery-sticky-header.is-stuck .gallery-title-lockup .section-title {
-  font-size: 1.38rem;
-}
-
-.gallery-sticky-header.is-stuck .section-desc {
-  max-height: 0;
-  opacity: 0;
-  margin-top: 0;
-  pointer-events: none;
 }
 
 /* Search Box */

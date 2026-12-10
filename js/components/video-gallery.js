@@ -4,18 +4,18 @@
  * non-flickering live updates, and theater modal playback.
  */
 
-import { PRELOADED_VIDEOS } from '../data/preloaded-videos.js?v=5.70.0';
-import { KNOWN_ASPECT_RATIOS } from '../data/aspect-ratios.js?v=5.70.0';
-import { HighlightCarousel } from './carousel.js?v=5.70.0';
-import { TheaterModal } from './theater-modal.js?v=5.70.0';
-import { HoverPreviewManager } from './hover-preview.js?v=5.70.0';
-import { createVideoCard } from './video-card.js?v=5.70.0';
-import { SheetSyncService } from '../services/live-sync.js?v=5.70.0';
+import { PRELOADED_VIDEOS } from '../data/preloaded-videos.js?v=5.71.0';
+import { KNOWN_ASPECT_RATIOS } from '../data/aspect-ratios.js?v=5.71.0';
+import { HighlightCarousel } from './carousel.js?v=5.71.0';
+import { TheaterModal } from './theater-modal.js?v=5.71.0';
+import { HoverPreviewManager } from './hover-preview.js?v=5.71.0';
+import { createVideoCard } from './video-card.js?v=5.71.0';
+import { SheetSyncService } from '../services/live-sync.js?v=5.71.0';
 import {
   isUsableDesignation,
   isHighlightedDesignation,
   computeVideosSignature
-} from '../services/sheet-service.js?v=5.70.0';
+} from '../services/sheet-service.js?v=5.71.0';
 
 export class VideoGalleryApp {
   constructor() {
@@ -297,25 +297,40 @@ export class VideoGalleryApp {
   initStickyHeader() {
     if (!this.stickyHeader || !this.stickySentinel) return;
 
-    const updateStuck = () => {
-      const rect = this.stickySentinel.getBoundingClientRect();
-      const style = getComputedStyle(document.documentElement);
-      const dockedHeight = parseFloat(style.getPropertyValue('--docked-header-height')) || (window.innerWidth <= 640 ? 76 : 94);
-      const isStuck = rect.top <= (dockedHeight + 2);
-      this.stickyHeader.classList.toggle('is-stuck', isStuck);
+    let currentlyStuck = false;
+    let rafPending = false;
+    let cachedDockedHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--docked-header-height')) || (window.innerWidth <= 640 ? 76 : 94);
+
+    const refreshDockedHeight = () => {
+      cachedDockedHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--docked-header-height')) || (window.innerWidth <= 640 ? 76 : 94);
     };
 
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(() => {
-        updateStuck();
-      }, {
-        threshold: [0, 1]
-      });
-      observer.observe(this.stickySentinel);
-    }
+    const updateStuck = () => {
+      rafPending = false;
+      const top = this.stickySentinel.getBoundingClientRect().top;
+      // 24px hysteresis deadband prevents rapid boundary toggling
+      const nextStuck = currentlyStuck
+        ? top <= (cachedDockedHeight + 24)
+        : top <= cachedDockedHeight;
 
-    window.addEventListener('scroll', updateStuck, { passive: true });
-    window.addEventListener('resize', updateStuck, { passive: true });
+      if (nextStuck !== currentlyStuck) {
+        currentlyStuck = nextStuck;
+        this.stickyHeader.classList.toggle('is-stuck', currentlyStuck);
+      }
+    };
+
+    const scheduleUpdate = () => {
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(updateStuck);
+      }
+    };
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', () => {
+      refreshDockedHeight();
+      scheduleUpdate();
+    }, { passive: true });
     updateStuck();
   }
 }

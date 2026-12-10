@@ -246,14 +246,6 @@
     display: none; /* Hide hover prompt on touch devices */
   }
 
-  .gallery-sticky-header.is-stuck {
-    padding: 0.5rem 0.75rem;
-  }
-
-  .gallery-sticky-header.is-stuck .gallery-header-row {
-    display: none; /* Auto-collapse title lockup while scrolling feed to give viewer full screen room */
-  }
-
   .gallery-filter-bar {
     flex-direction: column;
     align-items: stretch;

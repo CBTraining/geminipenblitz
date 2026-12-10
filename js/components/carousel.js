@@ -7,7 +7,7 @@ import {
   isHighlightedDesignation,
   getCategoryBadgeMeta,
   escapeHtml
-} from '../services/sheet-service.js?v=5.70.0';
+} from '../services/sheet-service.js?v=5.71.0';
 
 export class HighlightCarousel {
   constructor(options = {}) {

@@ -4,7 +4,7 @@
  * exponential backoff on failure, and signature-based diffing.
  */
 
-import { GOOGLE_SHEET_ID, GOOGLE_SHEET_TABS, getTabCsvUrl } from '../config.js?v=5.70.0';
+import { GOOGLE_SHEET_ID, GOOGLE_SHEET_TABS, getTabCsvUrl } from '../config.js?v=5.71.0';
 import {
   isUsableDesignation,
   normalizeCategory,
@@ -12,7 +12,7 @@ import {
   buildVideoObject,
   computeVideosSignature,
   parseCSV
-} from './sheet-service.js?v=5.70.0';
+} from './sheet-service.js?v=5.71.0';
 
 const CACHE_STORAGE_KEY = 'gbblitz_cached_videos_v33';
 const CACHE_SIG_KEY = 'gbblitz_cached_sig_v33';

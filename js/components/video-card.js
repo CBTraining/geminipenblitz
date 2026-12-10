@@ -1,14 +1,14 @@
 /**
  * Stylus & Tablet Blitz - Video Card Component
  * Creates and renders individual video card elements for the gallery grid.
- * Version: 5.70.0
+ * Version: 5.71.0
  */
 
 import {
   escapeHtml,
   isHighlightedDesignation,
   getCategoryBadgeMeta
-} from '../services/sheet-service.js?v=5.70.0';
+} from '../services/sheet-service.js?v=5.71.0';
 
 /**
  * Creates an article element representing a video card.
