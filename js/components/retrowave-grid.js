@@ -41,6 +41,22 @@ export class RetrowaveGridBackground {
     this.pulses = [];
     this.ribbons = [];
 
+    // Interactive click-and-drag fading stylus ink state
+    this.inkPalette = [
+      { r: 66,  g: 133, b: 244 }, // Google Blue
+      { r: 137, g: 100, b: 247 }, // Gemini Violet
+      { r: 217, g: 101, b: 112 }, // Gemini Coral
+      { r: 251, g: 188, b: 4   }, // Warm Gold
+      { r: 52,  g: 168, b: 83  }, // Emerald Green
+      { r: 28,  g: 181, b: 224 }  // Bright Cyan
+    ];
+    this.drawStrokes = [];
+    this.drawSparks = [];
+    this.activeStroke = null;
+    this.activePointerId = null;
+    this.strokeHoldMs = 450;
+    this.strokeFadeMs = 2200;
+
     this.init();
   }
 
@@ -79,6 +95,30 @@ export class RetrowaveGridBackground {
       this.targetParallaxY = 0;
     });
 
+    // Interactive click-and-drag stylus drawing across the top hero stage
+    this.canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.pointerType === 'touch') return; // preserve normal touch scrolling on phones
+      e.preventDefault();
+      this.startDrawing(e);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (this.activeStroke && e.pointerId === this.activePointerId) {
+        this.continueDrawing(e);
+      }
+    }, { passive: true });
+
+    const finishDraw = (e) => {
+      if (this.activeStroke && (e.pointerId === undefined || e.pointerId === this.activePointerId)) {
+        this.activeStroke = null;
+        this.activePointerId = null;
+      }
+    };
+    window.addEventListener('pointerup', finishDraw, { passive: true });
+    window.addEventListener('pointercancel', finishDraw, { passive: true });
+    window.addEventListener('blur', finishDraw, { passive: true });
+
     // Pause animation loop when offscreen or tab hidden for battery efficiency
     if ('IntersectionObserver' in window) {
       this.observer = new IntersectionObserver((entries) => {
@@ -100,6 +140,88 @@ export class RetrowaveGridBackground {
     });
 
     this.animate();
+  }
+
+  getInkColor(now) {
+    const cycleSec = 9.0;
+    const t = (((now - this.startTime) * 0.001) % cycleSec) / cycleSec;
+    const count = this.inkPalette.length;
+    const scaled = t * count;
+    const i0 = Math.floor(scaled) % count;
+    const i1 = (i0 + 1) % count;
+    const frac = scaled - Math.floor(scaled);
+    const c0 = this.inkPalette[i0];
+    const c1 = this.inkPalette[i1];
+    return {
+      r: Math.round(c0.r + (c1.r - c0.r) * frac),
+      g: Math.round(c0.g + (c1.g - c0.g) * frac),
+      b: Math.round(c0.b + (c1.b - c0.b) * frac)
+    };
+  }
+
+  startDrawing(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const now = performance.now();
+    const color = this.getInkColor(now);
+    const stroke = {
+      points: [{ x, y, time: now, color, width: 4.8 }]
+    };
+    this.drawStrokes.push(stroke);
+    if (this.drawStrokes.length > 36) {
+      this.drawStrokes.shift();
+    }
+    this.activeStroke = stroke;
+    this.activePointerId = e.pointerId;
+    this.spawnDrawSparks(x, y, color, now, 3);
+  }
+
+  continueDrawing(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const now = performance.now();
+    const pts = this.activeStroke.points;
+    const prev = pts[pts.length - 1];
+    const dist = Math.hypot(x - prev.x, y - prev.y);
+    if (dist < 2.2) return;
+
+    const dtMs = Math.max(4, now - prev.time);
+    const velocity = dist / dtMs; // px per ms
+    const targetWidth = Math.max(3.0, Math.min(6.2, 5.8 - velocity * 1.45));
+    const width = prev.width * 0.7 + targetWidth * 0.3;
+    const color = this.getInkColor(now);
+
+    pts.push({ x, y, time: now, color, width });
+    if (pts.length > 260) {
+      pts.shift();
+    }
+
+    if (dist > 8 && Math.random() < 0.45) {
+      this.spawnDrawSparks(x, y, color, now, 1);
+    }
+  }
+
+  spawnDrawSparks(x, y, color, now, count) {
+    if (this.prefersReducedMotion) return;
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 10 + Math.random() * 28;
+      this.drawSparks.push({
+        x: x + (Math.random() - 0.5) * 6,
+        y: y + (Math.random() - 0.5) * 6,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 8,
+        size: 1.4 + Math.random() * 2.0,
+        born: now,
+        life: 550 + Math.random() * 550,
+        color
+      });
+    }
+    if (this.drawSparks.length > 90) {
+      this.drawSparks.splice(0, this.drawSparks.length - 90);
+    }
   }
 
   resize() {
@@ -216,6 +338,9 @@ export class RetrowaveGridBackground {
 
     // 6. Crisp Glowing Horizon Laser Line
     this.drawHorizonLine(ctx, w, vpX, vpY, timeSec, introEase);
+
+    // 7. Interactive Click-and-Drag Fading Stylus Strokes & Sparks
+    this.drawInteractiveInk(ctx, now, dt);
   }
 
   drawAtmosphere(ctx, w, h, vpX, vpY, introEase) {
@@ -570,6 +695,127 @@ export class RetrowaveGridBackground {
     ctx.arc(0, 0, flareR, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
+  }
+
+  drawInteractiveInk(ctx, now, dt) {
+    if (this.drawStrokes.length === 0 && this.drawSparks.length === 0) return;
+
+    const totalLife = this.strokeHoldMs + this.strokeFadeMs;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // 1. Render fading stylus strokes and prune expired segments
+    for (let s = this.drawStrokes.length - 1; s >= 0; s--) {
+      const stroke = this.drawStrokes[s];
+      const pts = stroke.points;
+
+      // Remove fully expired points from the oldest end of the stroke
+      while (pts.length > 0 && (now - pts[0].time) >= totalLife) {
+        pts.shift();
+      }
+      if (pts.length === 0) {
+        if (this.activeStroke !== stroke) {
+          this.drawStrokes.splice(s, 1);
+        }
+        continue;
+      }
+
+      // Single-point tap dot
+      if (pts.length === 1) {
+        const p = pts[0];
+        const alpha = this.computePointAlpha(now - p.time);
+        if (alpha > 0.01) {
+          const c = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.width * 1.4, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${c.r}, ${c.g}, ${c.b}, ${(alpha * 0.25).toFixed(4)})`;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.width * 0.55, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${c.r}, ${c.g}, ${c.b}, ${(alpha * 0.92).toFixed(4)})`;
+          ctx.fill();
+        }
+        continue;
+      }
+
+      // Smooth quadratic segments between consecutive points
+      for (let i = 1; i < pts.length; i++) {
+        const p0 = pts[i - 1];
+        const p1 = pts[i];
+        const age = (now - (p0.time + p1.time) * 0.5);
+        const alpha = this.computePointAlpha(age);
+        if (alpha <= 0.01) continue;
+
+        const c = p1.color;
+        const w = (p0.width + p1.width) * 0.5 * (0.55 + 0.45 * alpha);
+
+        // Smooth curve anchor points
+        const prev = i > 1 ? pts[i - 2] : p0;
+        const startX = i > 1 ? (prev.x + p0.x) * 0.5 : p0.x;
+        const startY = i > 1 ? (prev.y + p0.y) * 0.5 : p0.y;
+        const endX = i < pts.length - 1 ? (p0.x + p1.x) * 0.5 : p1.x;
+        const endY = i < pts.length - 1 ? (p0.y + p1.y) * 0.5 : p1.y;
+
+        // Outer luminous glow pass
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.quadraticCurveTo(p0.x, p0.y, endX, endY);
+        ctx.strokeStyle = `rgba(${c.r}, ${c.g}, ${c.b}, ${(alpha * 0.22).toFixed(4)})`;
+        ctx.lineWidth = w * 2.9;
+        ctx.stroke();
+
+        // Core vibrant ink pass
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.quadraticCurveTo(p0.x, p0.y, endX, endY);
+        ctx.strokeStyle = `rgba(${c.r}, ${c.g}, ${c.b}, ${(alpha * 0.92).toFixed(4)})`;
+        ctx.lineWidth = w;
+        ctx.stroke();
+
+        // Crisp glossy white center highlight
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.quadraticCurveTo(p0.x, p0.y, endX, endY);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.46).toFixed(4)})`;
+        ctx.lineWidth = Math.max(1.0, w * 0.32);
+        ctx.stroke();
+      }
+    }
+
+    // 2. Render subtle drifting ink sparks along drawn paths
+    for (let i = this.drawSparks.length - 1; i >= 0; i--) {
+      const sp = this.drawSparks[i];
+      const age = now - sp.born;
+      if (age >= sp.life) {
+        this.drawSparks.splice(i, 1);
+        continue;
+      }
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.vx *= 0.96;
+      sp.vy *= 0.96;
+
+      const t = 1 - age / sp.life;
+      const alpha = t * t * 0.85;
+      const c = sp.color;
+
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.size * (0.4 + 0.6 * t), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${c.r}, ${c.g}, ${c.b}, ${alpha.toFixed(4)})`;
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  computePointAlpha(ageMs) {
+    if (ageMs <= this.strokeHoldMs) return 1;
+    const fadeProgress = (ageMs - this.strokeHoldMs) / this.strokeFadeMs;
+    if (fadeProgress >= 1) return 0;
+    const inv = 1 - fadeProgress;
+    return inv * inv;
   }
 
   animate() {

@@ -57,7 +57,7 @@
           opacity: 0.95;
         }
         50% {
-          transform: scale(1.08);
+          transform: scale(1.07);
           opacity: 1;
         }
       }
@@ -68,7 +68,7 @@
       }
     </style>
 
-    <!-- Stretched two-tone gradient that smoothly cycles colors (never busy or rainbowy) -->
+    <!-- Stretched two-tone gradient that smoothly cycles colors -->
     <linearGradient id="squiggle-cycle" x1="270" y1="170" x2="610" y2="148" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#4285f4">
         <animate attributeName="stop-color" values="#4285f4;#8964f7;#d96570;#fbbc04;#34a853;#1cb5e0;#4285f4" dur="9s" repeatCount="indefinite" />
@@ -78,7 +78,7 @@
       </stop>
     </linearGradient>
 
-    <!-- Matching stretched two-tone gradient for the Gemini sparkle and stylus accent ring -->
+    <!-- Matching stretched two-tone gradient for the rounded Gemini spark and stylus accent -->
     <linearGradient id="spark-cycle" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#4285f4">
         <animate attributeName="stop-color" values="#4285f4;#8964f7;#d96570;#fbbc04;#34a853;#1cb5e0;#4285f4" dur="9s" repeatCount="indefinite" />
@@ -100,23 +100,11 @@
       <rect x="280" y="120" width="290" height="96" fill="url(#squiggle-fade-grad)" />
     </mask>
 
-    <!-- Sleek stylus metallic barrel & cone shading -->
-    <linearGradient id="stylus-body" x1="0%" y1="0%" x2="0%" y2="100%">
+    <!-- Clean minimalist matte-white/frosted digital stylus shading -->
+    <linearGradient id="stylus-minimal" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#ffffff" />
-      <stop offset="22%" stop-color="#dbe2ec" />
-      <stop offset="58%" stop-color="#768191" />
-      <stop offset="88%" stop-color="#3c434f" />
-      <stop offset="100%" stop-color="#5d6675" />
-    </linearGradient>
-    <linearGradient id="stylus-cone" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#f1f5f9" />
-      <stop offset="45%" stop-color="#a8b3c2" />
-      <stop offset="100%" stop-color="#4a5260" />
-    </linearGradient>
-    <linearGradient id="stylus-cap" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#eef2f6" />
-      <stop offset="55%" stop-color="#8b95a5" />
-      <stop offset="100%" stop-color="#4d5563" />
+      <stop offset="65%" stop-color="#e3e9f2" />
+      <stop offset="100%" stop-color="#b7c2d2" />
     </linearGradient>
 
     <!-- Soft ambient glow for the ink stroke -->
@@ -131,9 +119,13 @@
   <!-- Top Lockup Line -->
   <text x="380" y="60" text-anchor="middle" fill="#ffffff" font-family="'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="52" font-weight="500" letter-spacing="-1.0">Stylus &amp; Tablet</text>
 
-  <!-- Main Wordmark: Gemini Sparkle + Blitz -->
-  <g class="main-spark">
-    <path d="M284 89 C286.6 102.5 294 110 307.5 112.5 C294 115 286.6 122.5 284 136 C281.4 122.5 274 115 260.5 112.5 C274 110 281.4 102.5 284 89 Z" fill="url(#spark-cycle)" />
+  <!-- Main Wordmark: Official Rounded-Point Gemini Spark + Blitz -->
+  <g transform="translate(284 112.5)">
+    <g class="main-spark">
+      <g transform="scale(0.0325) translate(-772.5 -780)">
+        <path d="M1312.623,704.991c-104.231,-45.519 -199.012,-111.087 -279.212,-193.159c-111.683,-114.797 -191.379,-258.213 -230.774,-415.283c-3.544,-14.306 -16.198,-24.401 -30.588,-24.401c-14.389,0 -27.044,10.095 -30.588,24.401c-39.478,157.05 -119.187,300.449 -230.836,415.283c-80.209,82.062 -174.987,147.63 -279.212,193.159c-40.784,18.022 -82.697,32.504 -125.614,43.639c-14.035,3.538 -23.982,16.552 -23.982,31.378c0,14.826 9.947,27.84 23.982,31.378c42.917,11.07 84.704,25.553 125.614,43.575c104.231,45.519 199.012,111.087 279.212,193.159c111.713,114.809 191.432,258.248 230.836,415.348c3.449,14.398 16.136,24.602 30.588,24.602c14.453,0 27.139,-10.205 30.588,-24.602c10.792,-44.09 24.909,-86.957 42.478,-128.923c44.369,-106.925 108.288,-204.154 188.296,-286.424c111.928,-114.572 251.754,-196.327 404.889,-236.734c13.945,-3.636 23.786,-16.618 23.786,-31.378c0,-14.76 -9.841,-27.742 -23.786,-31.378c-42.959,-11.087 -84.986,-25.68 -125.677,-43.639l0,-0.001Z" fill="url(#spark-cycle)" />
+      </g>
+    </g>
   </g>
   <text x="320" y="137" text-anchor="start" fill="#ffffff" font-family="'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="76" font-weight="700" letter-spacing="-1.8">Blitz</text>
 
@@ -150,44 +142,38 @@
     </path>
   </g>
 
-  <!-- Animated Stylus Pen that writes the short trail and settles gracefully at the tip -->
+  <!-- Simplified Minimalist Digital Stylus that draws the trail and settles at the tip -->
   <g>
     <animateMotion path="M 312 172 C 362 156, 404 188, 460 172 C 492 163, 514 159, 530 148" dur="1.15s" calcMode="spline" keyTimes="0;1" keySplines="0.22 0.61 0.36 1" fill="freeze" />
 
-    <!-- Twinkling micro-sparkles near the glowing nib -->
-    <path class="nib-spark-1" d="M-12 -24 C-11 -18.5 -8.5 -16 -3 -15 C-8.5 -14 -11 -11.5 -12 -6 C-13 -11.5 -15.5 -14 -21 -15 C-15.5 -16 -13 -18.5 -12 -24 Z" fill="url(#spark-cycle)" />
-    <path class="nib-spark-2" d="M16 4 C16.7 8 18.5 9.8 22.5 10.5 C18.5 11.2 16.7 13 16 17 C15.3 13 13.5 11.2 9.5 10.5 C13.5 9.8 15.3 8 16 4 Z" fill="url(#spark-cycle)" />
+    <!-- Twinkling rounded-point micro-sparks near the nib -->
+    <g transform="translate(-12 -16)">
+      <g class="nib-spark-1">
+        <g transform="scale(0.011) translate(-772.5 -780)">
+          <path d="M1312.623,704.991c-104.231,-45.519 -199.012,-111.087 -279.212,-193.159c-111.683,-114.797 -191.379,-258.213 -230.774,-415.283c-3.544,-14.306 -16.198,-24.401 -30.588,-24.401c-14.389,0 -27.044,10.095 -30.588,24.401c-39.478,157.05 -119.187,300.449 -230.836,415.283c-80.209,82.062 -174.987,147.63 -279.212,193.159c-40.784,18.022 -82.697,32.504 -125.614,43.639c-14.035,3.538 -23.982,16.552 -23.982,31.378c0,14.826 9.947,27.84 23.982,31.378c42.917,11.07 84.704,25.553 125.614,43.575c104.231,45.519 199.012,111.087 279.212,193.159c111.713,114.809 191.432,258.248 230.836,415.348c3.449,14.398 16.136,24.602 30.588,24.602c14.453,0 27.139,-10.205 30.588,-24.602c10.792,-44.09 24.909,-86.957 42.478,-128.923c44.369,-106.925 108.288,-204.154 188.296,-286.424c111.928,-114.572 251.754,-196.327 404.889,-236.734c13.945,-3.636 23.786,-16.618 23.786,-31.378c0,-14.76 -9.841,-27.742 -23.786,-31.378c-42.959,-11.087 -84.986,-25.68 -125.677,-43.639l0,-0.001Z" fill="url(#spark-cycle)" />
+        </g>
+      </g>
+    </g>
+    <g transform="translate(15 11)">
+      <g class="nib-spark-2">
+        <g transform="scale(0.0085) translate(-772.5 -780)">
+          <path d="M1312.623,704.991c-104.231,-45.519 -199.012,-111.087 -279.212,-193.159c-111.683,-114.797 -191.379,-258.213 -230.774,-415.283c-3.544,-14.306 -16.198,-24.401 -30.588,-24.401c-14.389,0 -27.044,10.095 -30.588,24.401c-39.478,157.05 -119.187,300.449 -230.836,415.283c-80.209,82.062 -174.987,147.63 -279.212,193.159c-40.784,18.022 -82.697,32.504 -125.614,43.639c-14.035,3.538 -23.982,16.552 -23.982,31.378c0,14.826 9.947,27.84 23.982,31.378c42.917,11.07 84.704,25.553 125.614,43.575c104.231,45.519 199.012,111.087 279.212,193.159c111.713,114.809 191.432,258.248 230.836,415.348c3.449,14.398 16.136,24.602 30.588,24.602c14.453,0 27.139,-10.205 30.588,-24.602c10.792,-44.09 24.909,-86.957 42.478,-128.923c44.369,-106.925 108.288,-204.154 188.296,-286.424c111.928,-114.572 251.754,-196.327 404.889,-236.734c13.945,-3.636 23.786,-16.618 23.786,-31.378c0,-14.76 -9.841,-27.742 -23.786,-31.378c-42.959,-11.087 -84.986,-25.68 -125.677,-43.639l0,-0.001Z" fill="url(#spark-cycle)" />
+        </g>
+      </g>
+    </g>
 
     <g class="stylus-idle">
-      <!-- Glowing ink contact halo right at the nib tip -->
-      <circle cx="0" cy="0" r="7" fill="url(#spark-cycle)" opacity="0.68" filter="url(#tip-glow)" />
+      <!-- Glowing ink contact point right at the tip -->
+      <circle cx="0" cy="0" r="6.5" fill="url(#spark-cycle)" opacity="0.65" filter="url(#tip-glow)" />
 
-      <!-- Sleek Digital Stylus oriented at -42 degrees with tip at (0, 0) -->
+      <!-- Minimalist seamless digital stylus capsule angled at -42 degrees -->
       <g transform="rotate(-42)">
-        <!-- Precision nib -->
-        <path d="M0 0 L11 -3.4 L11 3.4 Z" fill="#1e232a" />
-        <circle cx="1.6" cy="0" r="2.5" fill="url(#spark-cycle)" />
-
-        <!-- Tapered metallic nose cone -->
-        <path d="M11 -3.4 L29 -7.4 L29 7.4 L11 3.4 Z" fill="url(#stylus-cone)" />
-        <line x1="29" y1="-7.4" x2="29" y2="7.4" stroke="#262b33" stroke-width="1" opacity="0.65" />
-
-        <!-- Main cylindrical titanium barrel -->
-        <rect x="29" y="-7.4" width="67" height="14.8" rx="1.6" fill="url(#stylus-body)" />
-
-        <!-- Crisp top specular highlight along barrel -->
-        <rect x="31" y="-5.5" width="52" height="2.2" rx="1.1" fill="#ffffff" opacity="0.62" />
-
-        <!-- Minimalist side stylus button -->
-        <rect x="41" y="-8.9" width="19" height="2.2" rx="1.1" fill="#e8eef5" stroke="#535c6b" stroke-width="0.6" />
-
-        <!-- Glowing color-cycling accent ring -->
-        <rect x="85" y="-7.6" width="7" height="15.2" rx="1.5" fill="url(#spark-cycle)" />
-        <rect x="85" y="-5.6" width="7" height="2.2" rx="0.8" fill="#ffffff" opacity="0.45" />
-
-        <!-- Anodized rounded cap / tail -->
-        <path d="M96 -7.4 L104 -7.4 A7.4 7.4 0 0 1 104 7.4 L96 7.4 Z" fill="url(#stylus-cap)" />
-        <line x1="96" y1="-7.4" x2="96" y2="7.4" stroke="#2a3038" stroke-width="1" opacity="0.6" />
+        <!-- Single clean seamless stylus body tapering smoothly to a rounded nib -->
+        <path d="M 3.2 -2.0 L 21 -6.4 L 78 -6.4 A 6.4 6.4 0 0 1 78 6.4 L 21 6.4 L 3.2 2.0 A 2.0 2.0 0 0 1 3.2 -2.0 Z" fill="url(#stylus-minimal)" />
+        <!-- Clean glowing color-cycling nib tip -->
+        <circle cx="2.6" cy="0" r="2.6" fill="url(#spark-cycle)" />
+        <!-- Single minimalist glowing accent band near the top of the stylus -->
+        <rect x="64" y="-6.4" width="5.5" height="12.8" rx="1" fill="url(#spark-cycle)" />
       </g>
     </g>
   </g>
